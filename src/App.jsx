@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import './App.css'
 
 const WEATHER_API = 'https://api.open-meteo.com/v1/forecast'
-const GEOCODING_API = 'https://api.open-meteo.com/v1/search'
+const GEOCODING_API = 'https://geocoding-api.open-meteo.com/v1/search'
 const REVERSE_API = 'https://nominatim.openstreetmap.org/reverse'
 
 const DEFAULT_LOCATION = {
