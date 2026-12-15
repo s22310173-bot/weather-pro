@@ -1,0 +1,172 @@
+export default function SettingsPage({
+  darkMode,
+  setDarkMode,
+  temperatureUnit,
+  autoRefresh,
+  setAutoRefresh
+}) {
+  const changeTheme = (value) => {
+    setDarkMode?.(value)
+    localStorage.setItem('weather-theme', value ? 'dark' : 'light')
+  }
+
+  const changeAutoRefresh = (value) => {
+    setAutoRefresh?.(value)
+    localStorage.setItem('weather-auto-refresh', String(value))
+  }
+
+  const isDark = Boolean(darkMode)
+  const isAutoRefresh = Boolean(autoRefresh)
+
+  const temperatureLabel =
+    temperatureUnit === 'fahrenheit'
+      ? 'Fahrenheit (°F)'
+      : 'Celsius (°C)'
+
+  return (
+    <div className="settings-page">
+      {/* HEADER */}
+      <section className="settings-heading">
+        <div className="settings-heading-icon" aria-hidden="true">⚙️</div>
+        <div>
+          <div className="settings-eyebrow">PREFERENCES</div>
+          <h2>Pengaturan Aplikasi</h2>
+          <p>Atur tampilan dan preferensi WeatherPro.</p>
+        </div>
+      </section>
+
+      {/* APPLICATION SETTINGS */}
+      <section className="settings-card">
+        <div className="settings-card-heading">
+          <div>
+            <h3>WeatherPro</h3>
+            <p>Personalisasi aplikasi cuaca kamu.</p>
+          </div>
+
+          <span className="settings-app-icon" aria-hidden="true">☀</span>
+        </div>
+
+        {/* THEME */}
+        <div className="setting-item">
+          <div className="setting-description">
+            <div className="setting-icon" aria-hidden="true">🎨</div>
+            <div>
+              <h4>Tampilan aplikasi</h4>
+              <p>Pilih tema gelap atau terang.</p>
+            </div>
+          </div>
+
+          <div className="setting-theme-options" aria-label="Pilihan tema">
+            <button
+              type="button"
+              className={`theme-option ${isDark ? 'selected' : ''}`}
+              onClick={() => changeTheme(true)}
+              aria-pressed={isDark}
+            >
+              <span aria-hidden="true">🌙</span>
+              Gelap
+              {isDark && <span className="setting-check" aria-hidden="true">✓</span>}
+            </button>
+
+            <button
+              type="button"
+              className={`theme-option ${!isDark ? 'selected' : ''}`}
+              onClick={() => changeTheme(false)}
+              aria-pressed={!isDark}
+            >
+              <span aria-hidden="true">☀️</span>
+              Terang
+              {!isDark && <span className="setting-check" aria-hidden="true">✓</span>}
+            </button>
+          </div>
+        </div>
+
+        <div className="settings-divider" />
+
+        {/* TEMPERATURE UNIT */}
+        <div className="setting-item">
+          <div className="setting-description">
+            <div className="setting-icon" aria-hidden="true">🌡️</div>
+            <div>
+              <h4>Satuan suhu otomatis</h4>
+              <p>Satuan suhu mengikuti negara lokasi yang dipilih.</p>
+            </div>
+          </div>
+
+          <div className="source-status">
+            <span className="source-dot" />
+            {temperatureLabel}
+          </div>
+        </div>
+
+        <div className="settings-divider" />
+
+        {/* AUTO REFRESH */}
+        <div className="setting-item">
+          <div className="setting-description">
+            <div className="setting-icon" aria-hidden="true">🔄</div>
+            <div>
+              <h4>Pembaruan otomatis</h4>
+              <p>Perbarui data cuaca setiap 10 menit.</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className={`setting-toggle ${isAutoRefresh ? 'enabled' : ''}`}
+            onClick={() => changeAutoRefresh(!isAutoRefresh)}
+            role="switch"
+            aria-checked={isAutoRefresh}
+            aria-label="Pembaruan otomatis"
+          >
+            <span className="toggle-circle" />
+          </button>
+        </div>
+
+        <div className="settings-divider" />
+
+        {/* DATA SOURCE */}
+        <div className="setting-item source-setting">
+          <div className="setting-description">
+            <div className="setting-icon" aria-hidden="true">🌐</div>
+            <div>
+              <h4>Sumber data</h4>
+              <p>Informasi prakiraan cuaca.</p>
+            </div>
+          </div>
+
+          <div className="source-status">
+            <span className="source-dot" />
+            Open-Meteo
+          </div>
+        </div>
+      </section>
+
+      {/* INFORMATION */}
+      <section className="settings-information">
+        <div className="information-icon" aria-hidden="true">ℹ️</div>
+
+        <div>
+          <h3>Tentang WeatherPro</h3>
+          <p>
+            WeatherPro menggunakan data prakiraan dari Open-Meteo.
+            Data cuaca dapat berubah sesuai pembaruan penyedia.
+          </p>
+
+          <a
+            href="https://open-meteo.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Kunjungi Open-Meteo ↗
+          </a>
+        </div>
+      </section>
+
+      <div className="settings-version">
+        <span>WeatherPro</span>
+        <span>Data prakiraan Open-Meteo</span>
+      </div>
+    </div>
+  )
+}

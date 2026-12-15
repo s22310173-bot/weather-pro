@@ -1,111 +1,351 @@
-:root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+* {
+  box-sizing: border-box;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+html {
+  min-width: 320px;
+  min-height: 100%;
 }
 
 body {
   margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
 }
 
 #root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
+  min-height: 100vh;
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+button {
+  font-family: inherit;
 }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
+
+/* =========================================
+   WEATHERPRO - GLOBAL LIGHT & DARK THEME
+   Tambahkan di paling bawah App.css
+========================================= */
+
+/* Warna dasar */
+.weather-app {
+  --page-bg: #071426;
+  --surface: rgba(19, 43, 70, 0.82);
+  --surface-solid: #132b46;
+  --text-primary: #edf4ff;
+  --text-secondary: #94a8c1;
+  --line: rgba(255, 255, 255, 0.09);
+
+  min-height: 100vh;
+  color: var(--text-primary);
+  background:
+    radial-gradient(ellipse at 75% 0%, #153e67 0%, transparent 40%),
+    linear-gradient(135deg, #071426, #0b1c31 60%, #102b49);
+  transition: background 0.25s ease, color 0.25s ease;
 }
 
-code,
-.counter {
-  font-family: var(--mono);
+.weather-app.theme-light {
+  --page-bg: #f2f6fb;
+  --surface: #ffffff;
+  --surface-solid: #ffffff;
+  --text-primary: #19324d;
+  --text-secondary: #71849b;
+  --line: #e0e8f1;
+
+  color: var(--text-primary);
+  background:
+    radial-gradient(ellipse at 75% 0%, #e0efff 0%, transparent 42%),
+    linear-gradient(135deg, #f7faff, #edf3fa 60%, #e8f1fa);
+}
+
+/* Body */
+body:has(.weather-app.theme-light) {
+  background: #f2f6fb;
+}
+
+body:has(.weather-app.theme-dark) {
+  background: #071426;
+}
+
+/* Sidebar */
+.theme-light .sidebar {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: #e0e8f1;
+}
+
+.theme-light .brand h1,
+.theme-light .topbar h2,
+.theme-light .page-heading h1 {
+  color: #19324d;
+}
+
+.theme-light .brand p,
+.theme-light .topbar p,
+.theme-light .sidebar-label {
+  color: #71849b;
+}
+
+.theme-light .nav-item {
+  color: #52677e;
+}
+
+.theme-light .nav-item:hover {
+  color: #1769b2;
+  background: #edf5fd;
+}
+
+.theme-light .nav-item.active {
+  color: #1769b2;
+  background: #e5f2ff;
+  border-color: #c9e2fa;
+}
+
+/* Header dan tanggal */
+.theme-light .date-display {
+  color: #52677e;
+}
+
+.time-of-day-icon {
   display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  font-size: 23px;
+  border-radius: 11px;
+  background: rgba(84, 169, 255, 0.12);
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+.theme-light .time-of-day-icon {
+  background: #e5f2ff;
+}
+
+.theme-light .icon-button {
+  color: #19324d;
+  background: #ffffff;
+  border-color: #dce6f1;
+}
+
+/* Search */
+.theme-light .top-search {
+  background: #ffffff;
+  border-color: #dce6f1;
+}
+
+.theme-light .top-search .search-icon {
+  color: #287ec8;
+}
+
+.theme-light .top-search input {
+  color: #19324d;
+}
+
+.theme-light .top-search input::placeholder {
+  color: #8294a9;
+}
+
+/* Heading */
+.theme-light .page-heading h1 {
+  color: #19324d;
+}
+
+.theme-light .page-heading p {
+  color: #71849b;
+}
+
+/* Kartu umum */
+.theme-light .glass,
+.theme-light .forecast-panel,
+.theme-light .metric-card,
+.theme-light .history-card,
+.theme-light .history-empty,
+.theme-light .settings-card,
+.theme-light .rain-forecast-card,
+.theme-light .alert-summary-card,
+.theme-light .map-location-card {
+  color: #19324d;
+  background: #ffffff;
+  border-color: #e0e8f1;
+  box-shadow: 0 8px 25px rgba(30, 65, 100, 0.05);
+}
+
+/* Teks kartu */
+.theme-light .panel-title h3,
+.theme-light .metric-card strong,
+.theme-light .day-item strong,
+.theme-light .settings-card-heading h3,
+.theme-light .setting-description h4,
+.theme-light .history-details h3,
+.theme-light .history-empty h3,
+.theme-light .rain-forecast-heading h2,
+.theme-light .alert-summary-card h3,
+.theme-light .map-location-title h3,
+.theme-light .map-info-item strong,
+.theme-light .settings-information h3 {
+  color: #19324d;
+}
+
+.theme-light .panel-title span,
+.theme-light .metric-card small,
+.theme-light .metric-card em,
+.theme-light .day-item small,
+.theme-light .muted-copy,
+.theme-light .setting-description p,
+.theme-light .settings-card-heading p,
+.theme-light .history-details p,
+.theme-light .history-empty p,
+.theme-light .rain-forecast-heading p,
+.theme-light .rain-hour-time,
+.theme-light .rain-hour-temperature,
+.theme-light .rain-legend span,
+.theme-light .map-location-title span,
+.theme-light .map-info-item span,
+.theme-light .settings-information p {
+  color: #71849b;
+}
+
+/* Prakiraan per jam */
+.theme-light .hour-item {
+  background: #f1f6fb;
+}
+
+.theme-light .hour-item strong {
+  color: #19324d;
+}
+
+.theme-light .hour-item small,
+.theme-light .hour-item em {
+  color: #71849b;
+}
+
+.theme-light .day-item {
+  border-color: #e5ebf2;
+}
+
+/* Ikon dan metrik */
+.theme-light .metric-icon,
+.theme-light .setting-icon,
+.theme-light .settings-heading-icon,
+.theme-light .settings-app-icon,
+.theme-light .map-pin,
+.theme-light .history-weather-icon {
+  background: #e8f3ff;
+}
+
+/* Map */
+.theme-light .map-location-card {
+  background: #ffffff;
+}
+
+.theme-light .map-info-item {
+  background: #f1f6fb;
+}
+
+.theme-light .map-info-item strong {
+  color: #19324d;
+}
+
+/* Riwayat */
+.theme-light .history-details h3,
+.theme-light .history-empty h3 {
+  color: #19324d;
+}
+
+.theme-light .history-details p,
+.theme-light .history-empty p {
+  color: #71849b;
+}
+
+.theme-light .history-temperature {
+  color: #1976d2;
+}
+
+/* Settings */
+.theme-light .settings-heading h2,
+.theme-light .settings-information h3 {
+  color: #19324d;
+}
+
+.theme-light .settings-heading p,
+.theme-light .settings-information p {
+  color: #71849b;
+}
+
+.theme-light .settings-divider {
+  background: #e6edf4;
+}
+
+.theme-light .theme-option,
+.theme-light .unit-option {
+  color: #52677e;
+  background: #f4f7fb;
+  border-color: #e0e8f1;
+}
+
+.theme-light .theme-option.selected,
+.theme-light .unit-option.selected {
+  color: #1976d2;
+  background: #e5f2ff;
+  border-color: #369fff;
+}
+
+/* Peringatan */
+.theme-light .rain-progress-track {
+  background: #e8eef5;
+}
+
+.theme-light .rain-forecast-heading h2,
+.theme-light .rain-hour-top strong {
+  color: #19324d;
+}
+
+.theme-light .rain-legend {
+  border-color: #e3eaf2;
+}
+
+/* Footer */
+.theme-light .app-footer {
+  color: #71849b;
+  border-color: #e0e8f1;
+}
+
+/* Error */
+.theme-light .error-message {
+  color: #a52b2b;
+  background: #fff0f0;
+  border-color: #ffd1d1;
+}
+
+/* Tombol dan transisi */
+.theme-light button {
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.theme-light input {
+  color: #19324d;
+}
+
+/* Tanggal tetap terlihat di HP */
+@media (max-width: 700px) {
+  .topbar-right {
+    gap: 7px;
+  }
+
+  .date-display {
+    display: inline-block;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  .time-of-day-icon {
+    width: 29px;
+    height: 29px;
+    font-size: 19px;
+  }
+
+  .icon-button {
+    width: 35px;
+    height: 35px;
+  }
 }

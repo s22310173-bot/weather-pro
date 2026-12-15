@@ -1,29 +1,32 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
-  font-family: 'Inter', sans-serif;
-  color: #eaf2ff;
-  background: #0b1728;
+  font-family: 'DM Sans', sans-serif;
+  color: #edf4ff;
+  background: #071426;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+  --blue: #54a9ff;
+  --muted: #94a8c1;
+  --glass: rgba(19, 43, 70, 0.78);
+  --border: rgba(255, 255, 255, 0.09);
 }
 
 * {
-  margin: 0;
-  padding: 0;
   box-sizing: border-box;
 }
 
 body {
+  margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background: #0b1728;
-  color: #eaf2ff;
+  background:
+    radial-gradient(ellipse at 75% 0%, #153e67 0%, transparent 40%),
+    linear-gradient(135deg, #071426, #0b1c31 60%, #102b49);
 }
 
-button,
-input {
+button, input {
   font: inherit;
 }
 
@@ -31,649 +34,7439 @@ button {
   cursor: pointer;
 }
 
-/* MAIN LAYOUT */
-
-.app {
+.weather-app {
+  display: grid;
+  grid-template-columns: 255px minmax(0, 1fr);
   min-height: 100vh;
-  display: flex;
-  background: #0b1728;
 }
 
-/* SIDEBAR */
-
 .sidebar {
-  width: 250px;
-  min-height: 100vh;
-  background: #101e32;
-  border-right: 1px solid #20334b;
-  padding: 30px 20px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  padding: 28px 18px;
   display: flex;
   flex-direction: column;
-  flex-shrink: 0;
+  background: rgba(5, 17, 32, 0.88);
+  border-right: 1px solid var(--border);
+  backdrop-filter: blur(20px);
+  z-index: 5;
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 65px;
+  margin: 0 0 40px;
 }
 
 .brand-icon {
-  font-size: 34px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #42a5ff, #2464df);
+  font-size: 23px;
 }
 
-.brand h2 {
+.brand h1 {
+  margin: 0;
   font-size: 19px;
   font-weight: 800;
-  color: #ffffff;
 }
 
 .brand p {
-  color: #8297b4;
-  font-size: 11px;
-  margin-top: 5px;
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 12px;
 }
 
-.menu-title {
-  color: #7186a4;
+.sidebar-label {
+  margin: 0 0 12px 10px;
+  color: #6e87a5;
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 1.5px;
-  margin-bottom: 18px;
 }
 
-.menu-item {
-  padding: 15px;
-  color: #9bacc4;
-  border-radius: 10px;
-  margin-bottom: 8px;
-  font-size: 13px;
-  transition: 0.2s;
+.nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
-.menu-item:hover {
-  background: #192d47;
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  padding: 14px 15px;
+  color: #a9bad0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.nav-item:hover {
   color: white;
+  background: rgba(255, 255, 255, 0.06);
 }
 
-.menu-item.active {
-  background: #203d5c;
-  color: #ffffff;
+.nav-item.active {
+  color: white;
+  background: linear-gradient(100deg, rgba(49, 135, 237, 0.28), rgba(49, 135, 237, 0.08));
+  border-color: rgba(84, 169, 255, 0.2);
+}
+
+.nav-icon {
+  width: 23px;
+  font-size: 19px;
+  text-align: center;
 }
 
 .sidebar-bottom {
   margin-top: auto;
-  color: #7186a4;
+}
+
+.sidebar-location {
+  padding: 17px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.sidebar-location small {
+  color: var(--muted);
+}
+
+.sidebar-location h3 {
+  margin: 8px 0 3px;
+  font-size: 18px;
+}
+
+.sidebar-location p {
+  margin: 0 0 15px;
+  color: var(--muted);
   font-size: 12px;
-  line-height: 2;
 }
 
-.sidebar-bottom strong {
-  color: #d7e7ff;
-}
-
-/* MAIN CONTENT */
-
-.main {
-  flex: 1;
-  padding: 35px 45px;
-  max-width: 1500px;
-  margin: 0 auto;
-  width: 100%;
+.main-content {
+  min-width: 0;
+  padding: 25px 32px 40px;
 }
 
 .topbar {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 20px;
+  justify-content: space-between;
+  gap: 15px;
   margin-bottom: 30px;
 }
 
-.topbar h1 {
-  font-size: 25px;
-  font-weight: 800;
-  color: #f4f8ff;
-}
-
-.topbar p {
-  color: #8295b1;
-  font-size: 13px;
-  margin-top: 7px;
-}
-
-/* SEARCH */
-
-.search-form {
-  display: flex;
-  gap: 8px;
-}
-
-.search-form input {
-  width: 250px;
-  border: 1px solid #273c56;
-  border-radius: 10px;
-  padding: 12px 15px;
-  outline: none;
-  background: #14243a;
-  color: #ffffff;
-}
-
-.search-form input::placeholder {
-  color: #7c90ab;
-}
-
-.search-form input:focus {
-  border-color: #5599ed;
-}
-
-.search-form button {
-  background: #3276d2;
-  color: white;
-  border: none;
-  padding: 0 20px;
-  border-radius: 10px;
-  font-weight: 600;
-  transition: 0.2s;
-}
-
-.search-form button:hover {
-  background: #438de9;
-}
-
-.search-form button:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
-/* LOCATION */
-
-.location-bar {
-  background: #17263a;
-  border: 1px solid #273c56;
-  padding: 17px 20px;
-  border-radius: 13px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 15px;
-  margin-bottom: 25px;
-}
-
-.location-bar > div:first-child {
+.topbar-left {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.location-bar > div:first-child > span {
+.topbar h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.topbar p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.date-display {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.icon-button {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+}
+
+.page-heading {
+  margin-bottom: 25px;
+}
+
+.page-heading h1 {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: clamp(23px, 3vw, 32px);
+}
+
+.page-heading p {
+  margin: 7px 0 0;
+  color: var(--muted);
+}
+
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  backdrop-filter: blur(18px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+}
+
+.page-content {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.location-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.location-heading > span {
   font-size: 25px;
 }
 
-.location-bar strong {
-  font-size: 14px;
-  color: #ffffff;
+.location-heading h2 {
+  margin: 0;
+  font-size: 19px;
 }
 
-.location-bar p,
-.location-bar small {
-  color: #8499b5;
-  font-size: 11px;
-  margin-top: 4px;
+.location-heading p {
+  margin: 5px 0 0;
+  color: #69d9a4;
+  font-size: 12px;
 }
 
-.gps-control {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 11px;
-  color: #a3b4cc;
-  flex-wrap: wrap;
-}
-
-.gps-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #8998ac;
-}
-
-.gps-dot.on {
-  background: #29d98c;
-  box-shadow: 0 0 0 4px rgba(41, 217, 140, 0.12);
-}
-
-.gps-button {
-  background: #203d5c;
-  color: #83bcff;
-  border: 1px solid #31577f;
-  border-radius: 7px;
-  padding: 9px 12px;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.gps-button:hover {
-  background: #2a5076;
-}
-
-.gps-button.stop {
-  background: #482936;
-  border-color: #754050;
-  color: #ff9eae;
-}
-
-/* HERO WEATHER */
-
-.weather-hero {
+.current-weather {
   position: relative;
-  min-height: 290px;
-  background: linear-gradient(115deg, #142d49, #285b83);
-  border: 1px solid #315d82;
-  border-radius: 22px;
-  color: white;
-  padding: 32px;
-  overflow: hidden;
+  min-height: 260px;
+  padding: 35px;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  flex-wrap: wrap;
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.18);
+  justify-content: space-between;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 80% 40%, rgba(87, 173, 255, 0.28), transparent 35%),
+    linear-gradient(120deg, #174c80, #16375f 65%, #102b4c);
+  border: 1px solid rgba(116, 187, 255, 0.2);
+  border-radius: 24px;
 }
 
-.weather-hero::before {
-  content: '';
-  position: absolute;
-  width: 300px;
-  height: 300px;
-  right: 8%;
-  top: -150px;
-  border-radius: 50%;
-  background: rgba(113, 183, 255, 0.08);
-}
-
-.hero-left {
-  z-index: 1;
-}
-
-.today-label {
+.eyebrow {
+  color: #b8d8f8;
   font-size: 11px;
-  letter-spacing: 2px;
-  color: #a6c8ec;
-  font-weight: 700;
-}
-
-.hero-left h2 {
-  font-size: 23px;
-  margin-top: 12px;
-  color: #ffffff;
+  font-weight: 800;
+  letter-spacing: 1.8px;
 }
 
 .temperature {
-  font-size: 78px;
+  margin-top: 12px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: clamp(65px, 9vw, 94px);
   font-weight: 800;
-  line-height: 1.2;
-  margin-top: 5px;
-  color: #ffffff;
+  line-height: 1.1;
 }
 
-.hero-left h3 {
-  font-size: 17px;
-  margin-bottom: 8px;
-  color: #e0efff;
+.temperature span {
+  font-size: 35px;
+  vertical-align: top;
 }
 
-.hero-left > p:not(.today-label) {
-  font-size: 12px;
-  color: #c4dcf5;
-}
-
-.hero-left .hero-updated {
-  margin-top: 14px;
-  font-size: 10px;
-  color: #a5c0dc;
-}
-
-.hero-icon {
-  font-size: 125px;
-  margin-right: 55px;
-  z-index: 1;
-  filter: drop-shadow(0 10px 15px rgba(0, 0, 0, 0.2));
-}
-
-.hero-footer {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  background: rgba(9, 25, 43, 0.25);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  display: flex;
-  gap: 30px;
-  padding: 14px 32px;
-  font-size: 11px;
-  color: #d4e8ff;
-  flex-wrap: wrap;
-}
-
-/* SECTION */
-
-.section {
-  margin-top: 32px;
-}
-
-.section-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 17px;
-}
-
-.section-heading h2 {
-  font-size: 17px;
-  font-weight: 800;
-  color: #edf5ff;
-}
-
-.section-heading p {
-  font-size: 11px;
-  color: #8296b2;
-  margin-top: 5px;
-}
-
-/* WEATHER HIGHLIGHTS */
-
-.highlights {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 15px;
-}
-
-.highlight-card {
-  background: #17263a;
-  border: 1px solid #273c56;
-  border-radius: 16px;
-  padding: 20px;
-  transition: 0.25s;
-}
-
-.highlight-card:hover {
-  transform: translateY(-3px);
-  border-color: #4778a7;
-  background: #1a2d45;
-}
-
-.highlight-card > span {
-  font-size: 25px;
-}
-
-.highlight-card p {
-  color: #8da2bd;
-  font-size: 11px;
-  margin-top: 13px;
-}
-
-.highlight-card h3 {
-  font-size: 20px;
-  margin-top: 8px;
-  color: #f0f6ff;
-}
-
-/* HOURLY FORECAST */
-
-.hourly-list {
-  display: grid;
-  grid-template-columns: repeat(8, minmax(80px, 1fr));
-  gap: 10px;
-  overflow-x: auto;
-  padding-bottom: 5px;
-}
-
-.hour-card {
-  background: #17263a;
-  border: 1px solid #273c56;
-  border-radius: 14px;
-  padding: 17px 10px;
-  text-align: center;
-  min-width: 80px;
-  transition: 0.2s;
-}
-
-.hour-card:hover {
-  background: #203650;
-  border-color: #4778a7;
-}
-
-.hour-card p {
-  font-size: 10px;
-  color: #91a6c0;
-}
-
-.hour-card > span {
-  display: block;
-  font-size: 26px;
-  margin: 13px 0;
-}
-
-.hour-card h3 {
-  font-size: 18px;
-  color: #ffffff;
-}
-
-.hour-card small {
-  display: block;
-  color: #70b5ff;
-  margin-top: 10px;
-  font-size: 10px;
-}
-
-/* DAILY FORECAST */
-
-.daily-list {
-  background: #17263a;
-  border: 1px solid #273c56;
-  border-radius: 16px;
-  padding: 5px 20px;
-}
-
-.day-row {
-  display: grid;
-  grid-template-columns: 1.2fr 50px 1.5fr 1fr;
-  align-items: center;
-  gap: 15px;
-  padding: 16px 0;
-  border-bottom: 1px solid #293e57;
-  font-size: 12px;
-}
-
-.day-row:last-child {
-  border-bottom: none;
-}
-
-.day-row > strong {
-  color: #e6efff;
-}
-
-.day-row > span:nth-child(2) {
+.current-copy h2 {
+  margin: 5px 0;
   font-size: 23px;
 }
 
-.day-description {
-  color: #8fa5c1;
+.current-copy p {
+  margin: 8px 0 0;
+  color: #c5d9ef;
 }
 
-.day-temp {
-  text-align: right;
-  font-weight: 700;
-  color: #eaf3ff;
+.weather-symbol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 150px;
 }
 
-.day-temp small {
-  color: #8fa5c1;
-  font-weight: 400;
+.weather-icon {
+  display: block;
+  flex-shrink: 0;
+  overflow: visible;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.15));
 }
 
-/* ERROR AND LOADING */
+.metric-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
 
-.error-message {
-  background: #39232d;
-  border: 1px solid #71404e;
-  color: #ffb2c0;
-  padding: 14px 17px;
-  border-radius: 10px;
-  margin-bottom: 20px;
+.metric-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 19px;
+}
+
+.metric-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: rgba(82, 160, 255, 0.13);
+  border-radius: 13px;
+  font-size: 22px;
+}
+
+.metric-card small,
+.metric-card em {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  font-style: normal;
+}
+
+.metric-card strong {
+  display: block;
+  margin: 5px 0;
+  font-size: 19px;
+}
+
+.forecast-panel {
+  padding: 23px;
+  min-width: 0;
+}
+
+.panel-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.panel-title h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.panel-title span {
+  color: var(--muted);
   font-size: 12px;
 }
 
-.loading {
-  min-height: 300px;
+.hourly-list {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(65px, 1fr));
+  gap: 10px;
+  overflow-x: auto;
+}
+
+.hour-item {
+  min-width: 65px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
-  color: #8fa5c1;
+  gap: 11px;
+  padding: 14px 7px;
+  background: rgba(255, 255, 255, 0.035);
+  border-radius: 14px;
+}
+
+.hour-item small,
+.hour-item em {
+  color: var(--muted);
+  font-size: 11px;
+  font-style: normal;
+}
+
+.hour-item strong {
+  font-size: 17px;
+}
+
+.daily-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.day-item {
+  display: grid;
+  grid-template-columns: 1fr 45px 1fr auto;
+  align-items: center;
   gap: 15px;
+  min-height: 65px;
+  border-bottom: 1px solid var(--border);
+}
+
+.day-item:last-child {
+  border-bottom: 0;
+}
+
+.day-item > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.day-item small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.day-item .day-condition {
+  text-align: left;
+}
+
+.day-item strong i {
+  color: var(--muted);
+  font-style: normal;
+  font-weight: 500;
+}
+
+.updated-note {
+  color: var(--muted);
+  font-size: 11px;
+  text-align: right;
+}
+
+.loading-panel {
+  padding: 45px;
+  text-align: center;
+  color: var(--muted);
 }
 
 .loader {
   width: 35px;
   height: 35px;
-  border: 4px solid #273c56;
-  border-top-color: #5ca7ff;
+  margin: 0 auto 15px;
+  border: 3px solid rgba(255, 255, 255, 0.15);
+  border-top-color: var(--blue);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
 
 @keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+  to { transform: rotate(360deg); }
 }
 
-/* FOOTER */
-
-.footer {
-  text-align: center;
-  color: #7186a2;
-  font-size: 10px;
-  padding: 35px 10px 10px;
-  line-height: 1.7;
+.muted-copy {
+  color: var(--muted);
+  font-size: 13px;
 }
 
-/* RESPONSIVE TABLET */
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
 
-@media (max-width: 1000px) {
-  .sidebar {
-    width: 200px;
+input {
+  color: white;
+}
+
+@media (max-width: 1050px) {
+  .weather-app {
+    grid-template-columns: 215px minmax(0, 1fr);
   }
 
-  .main {
-    padding: 25px;
+  .main-content {
+    padding: 22px;
   }
 
-  .highlights {
-    grid-template-columns: repeat(2, 1fr);
+  .metric-row {
+    grid-template-columns: 1fr;
   }
 
   .hourly-list {
-    grid-template-columns: repeat(8, 85px);
+    grid-template-columns: repeat(8, 75px);
   }
 }
 
-/* RESPONSIVE MOBILE */
-
 @media (max-width: 700px) {
-  .app {
+  .weather-app {
     display: block;
+    padding-bottom: 75px;
   }
 
   .sidebar {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
     width: 100%;
-    min-height: auto;
-    padding: 15px 20px;
+    height: auto;
+    padding: 8px 5px;
+    background: rgba(5, 17, 32, 0.97);
+    border-top: 1px solid var(--border);
+    border-right: 0;
   }
 
-  .brand {
-    margin-bottom: 0;
-  }
-
-  .sidebar-menu,
+  .brand,
+  .sidebar-label,
   .sidebar-bottom {
     display: none;
   }
 
-  .main {
-    padding: 20px 15px;
+  .nav-list {
+    flex-direction: row;
+    justify-content: space-around;
+    gap: 2px;
+  }
+
+  .nav-item {
+    width: 20%;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px 2px;
+    font-size: 9px;
+    text-align: center;
+  }
+
+  .nav-icon {
+    font-size: 19px;
+  }
+
+  .main-content {
+    padding: 18px 14px 25px;
   }
 
   .topbar {
-    align-items: flex-start;
-    flex-direction: column;
+    margin-bottom: 23px;
   }
 
-  .topbar h1 {
-    font-size: 21px;
+  .date-display {
+    display: none;
   }
 
-  .search-form {
-    width: 100%;
-  }
-
-  .search-form input {
-    width: 100%;
-    min-width: 0;
-  }
-
-  .location-bar {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .gps-control {
-    width: 100%;
-  }
-
-  .weather-hero {
-    min-height: 330px;
-    padding: 25px;
+  .current-weather {
+    min-height: 210px;
+    padding: 23px 18px;
   }
 
   .temperature {
     font-size: 65px;
   }
 
-  .hero-icon {
-    font-size: 75px;
-    margin-right: 5px;
+  .temperature span {
+    font-size: 25px;
   }
 
-  .hero-footer {
-    gap: 9px 17px;
-    padding: 12px 20px;
-    font-size: 9px;
+  .current-copy h2 {
+    font-size: 19px;
   }
 
-  .highlights {
-    grid-template-columns: repeat(2, 1fr);
+  .weather-symbol {
+    min-width: 95px;
+  }
+
+  .weather-symbol .weather-icon {
+    width: 100px;
+    height: 100px;
+  }
+
+  .metric-row {
     gap: 10px;
   }
 
-  .highlight-card {
-    padding: 15px;
+  .metric-card {
+    padding: 14px;
   }
 
-  .highlight-card h3 {
-    font-size: 17px;
+  .forecast-panel {
+    padding: 17px 13px;
   }
 
-  .day-row {
-    grid-template-columns: 1fr 35px 1fr;
+  .day-item {
+    grid-template-columns: 1fr 38px auto;
     gap: 8px;
+  }
+
+  .day-item .day-condition {
+    display: none;
+  }
+
+  .day-item > strong {
+    font-size: 13px;
+  }
+}
+
+
+/* SEARCH BAR DI BAGIAN ATAS */
+
+.top-search {
+  margin-top: 22px;
+  margin-bottom: 27px;
+  max-width: 100%;
+  min-height: 55px;
+  display: flex;
+  align-items: center;
+  background: rgba(19, 43, 70, 0.88);
+  border: 1px solid rgba(130, 180, 230, 0.17);
+  border-radius: 15px;
+  padding: 6px 7px 6px 17px;
+}
+
+.top-search .search-icon {
+  color: #8fc5ff;
+  font-size: 26px;
+}
+
+.top-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  color: #ffffff;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 14px;
+}
+
+.top-search input::placeholder {
+  color: #91a7c0;
+}
+
+.top-search button {
+  padding: 12px 25px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #369fff, #2467dc);
+  border: none;
+  border-radius: 11px;
+  font-weight: 700;
+}
+
+.top-search button:hover {
+  filter: brightness(1.15);
+}
+
+.top-search button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* LIGHT MODE SEARCH */
+.theme-light .top-search {
+  background: #ffffff;
+  border-color: #dce6f1;
+}
+
+.theme-light .top-search input {
+  color: #19324d;
+}
+
+.theme-light .top-search input::placeholder {
+  color: #8294a9;
+}
+
+/* MOBILE */
+@media (max-width: 700px) {
+  .top-search {
+    margin-top: 15px;
+    margin-bottom: 22px;
+    min-height: 49px;
+  }
+
+  .top-search input {
+    font-size: 13px;
+  }
+
+  .top-search button {
+    padding: 11px 16px;
+  }
+}
+
+
+/* ==============================
+   MAP PAGE
+============================== */
+
+.map-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.map-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.map-eyebrow {
+  color: #55a9ff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  margin-bottom: 8px;
+}
+
+.map-heading h2 {
+  font-size: 24px;
+  margin: 0 0 7px;
+  color: var(--text-primary, #ffffff);
+}
+
+.map-heading p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary, #a5b5c8);
+}
+
+.map-source {
+  padding: 9px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #70b8ff;
+  background: rgba(54, 159, 255, 0.12);
+  border: 1px solid rgba(54, 159, 255, 0.2);
+}
+
+.map-container {
+  width: 100%;
+  height: 430px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #172d43;
+  border: 1px solid rgba(130, 180, 230, 0.18);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+}
+
+.map-container iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.map-empty {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  color: #a5b5c8;
+}
+
+.map-empty span {
+  font-size: 42px;
+}
+
+.map-empty h3,
+.map-empty p {
+  margin: 0;
+}
+
+.map-location-card {
+  padding: 24px;
+  border-radius: 18px;
+  background: rgba(19, 43, 70, 0.82);
+  border: 1px solid rgba(130, 180, 230, 0.16);
+}
+
+.map-location-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.map-pin {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: rgba(54, 159, 255, 0.14);
+  font-size: 23px;
+}
+
+.map-location-title span,
+.map-info-item span {
+  display: block;
+  color: #91a7c0;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+.map-location-title h3 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 21px;
+}
+
+.map-info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.map-info-item {
+  padding: 16px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.045);
+  min-width: 0;
+}
+
+.map-info-item strong {
+  color: #ffffff;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.map-open-link {
+  display: inline-block;
+  margin-top: 22px;
+  color: #65b4ff;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.map-open-link:hover {
+  text-decoration: underline;
+}
+
+/* LIGHT MODE */
+
+.theme-light .map-location-card {
+  background: #ffffff;
+  border-color: #e0e8f1;
+}
+
+.theme-light .map-location-title h3,
+.theme-light .map-info-item strong {
+  color: #19324d;
+}
+
+.theme-light .map-info-item {
+  background: #f2f6fb;
+}
+
+.theme-light .map-info-item span,
+.theme-light .map-location-title span {
+  color: #71849b;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 700px) {
+  .map-container {
+    height: 350px;
+    border-radius: 15px;
+  }
+
+  .map-location-card {
+    padding: 18px;
+  }
+
+  .map-info-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .map-heading h2 {
+    font-size: 20px;
+  }
+}
+
+
+/* ==============================
+   ALERTS PAGE
+============================== */
+
+.alerts-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.alert-status-card {
+  position: relative;
+  overflow: hidden;
+  padding: 27px;
+  border-radius: 20px;
+  border: 1px solid rgba(130, 180, 230, 0.15);
+  background: linear-gradient(135deg, #173e60, #142c49);
+  color: #ffffff;
+}
+
+.alert-status-card.safe {
+  background: linear-gradient(135deg, #164c46, #153b42);
+}
+
+.alert-status-card.warning {
+  background: linear-gradient(135deg, #65491c, #44351e);
+}
+
+.alert-status-card.danger {
+  background: linear-gradient(135deg, #69302e, #45252c);
+}
+
+.alert-status-top {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.alert-status-icon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 27px;
+}
+
+.alert-status-label {
+  font-size: 11px;
+  letter-spacing: 1.3px;
+  font-weight: 800;
+  color: #c5d9e9;
+}
+
+.alert-status-card h2 {
+  margin: 22px 0 9px;
+  font-size: 25px;
+  color: #ffffff;
+}
+
+.alert-status-card > p {
+  max-width: 650px;
+  margin: 0;
+  color: #d2e0ec;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.alert-probability {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: 25px;
+}
+
+.alert-probability strong {
+  font-size: 43px;
+  line-height: 1.2;
+  color: #ffffff;
+}
+
+.alert-probability span {
+  margin-top: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.alert-probability small {
+  margin-top: 4px;
+  color: #c1d2e2;
+  font-size: 11px;
+}
+
+/* SUMMARY */
+
+.alert-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.alert-summary-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 19px;
+  border-radius: 17px;
+  background: rgba(19, 43, 70, 0.82);
+  border: 1px solid rgba(130, 180, 230, 0.15);
+}
+
+.alert-summary-icon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: rgba(54, 159, 255, 0.13);
+}
+
+.rain-icon {
+  font-size: 25px;
+}
+
+.temperature-icon {
+  font-size: 25px;
+}
+
+.alert-summary-card span {
+  display: block;
+  color: #9db1c8;
+  font-size: 11px;
+  margin-bottom: 6px;
+}
+
+.alert-summary-card h3 {
+  color: #ffffff;
+  font-size: 20px;
+  margin: 0 0 5px;
+}
+
+.alert-summary-card small {
+  color: #829bb5;
+  font-size: 11px;
+}
+
+/* RAIN FORECAST */
+
+.rain-forecast-card {
+  padding: 24px;
+  border-radius: 19px;
+  background: rgba(19, 43, 70, 0.82);
+  border: 1px solid rgba(130, 180, 230, 0.15);
+}
+
+.rain-forecast-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 27px;
+}
+
+.rain-forecast-heading h2 {
+  margin: 0 0 7px;
+  font-size: 19px;
+  color: #ffffff;
+}
+
+.rain-forecast-heading p {
+  margin: 0;
+  color: #92a8c0;
+  font-size: 12px;
+}
+
+.rain-heading-badge {
+  padding: 8px 12px;
+  border-radius: 20px;
+  background: rgba(54, 159, 255, 0.13);
+  color: #75bdff;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.rain-hour-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px 20px;
+}
+
+.rain-hour-item {
+  min-width: 0;
+}
+
+.rain-hour-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 11px;
+}
+
+.rain-hour-time {
+  color: #a6bad0;
+  font-size: 12px;
+}
+
+.rain-hour-top strong {
+  color: #ffffff;
+  font-size: 15px;
+}
+
+.rain-progress-track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.rain-progress-fill {
+  height: 100%;
+  border-radius: 20px;
+  transition: width 0.4s ease;
+}
+
+.rain-progress-fill.low {
+  background: #42b9e9;
+}
+
+.rain-progress-fill.medium {
+  background: #e9b949;
+}
+
+.rain-progress-fill.high {
+  background: #f07868;
+}
+
+.rain-hour-temperature {
+  display: block;
+  margin-top: 9px;
+  color: #92a8c0;
+  font-size: 11px;
+}
+
+.rain-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 28px;
+  padding-top: 19px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.rain-legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #9eb1c7;
+  font-size: 11px;
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.legend-dot.low {
+  background: #42b9e9;
+}
+
+.legend-dot.medium {
+  background: #e9b949;
+}
+
+.legend-dot.high {
+  background: #f07868;
+}
+
+.rain-empty {
+  padding: 35px 10px;
+  text-align: center;
+  color: #9eb1c7;
+}
+
+.rain-empty span {
+  font-size: 35px;
+}
+
+.alerts-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 50px;
+  color: #9eb1c7;
+}
+
+.loading-spinner {
+  width: 22px;
+  height: 22px;
+  border: 3px solid rgba(100, 180, 255, 0.2);
+  border-top-color: #369fff;
+  border-radius: 50%;
+  animation: weather-spin 0.8s linear infinite;
+}
+
+@keyframes weather-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* LIGHT MODE */
+
+.theme-light .alert-summary-card,
+.theme-light .rain-forecast-card {
+  background: #ffffff;
+  border-color: #e0e8f1;
+}
+
+.theme-light .alert-summary-card h3,
+.theme-light .rain-forecast-heading h2,
+.theme-light .rain-hour-top strong {
+  color: #19324d;
+}
+
+.theme-light .alert-summary-card span,
+.theme-light .rain-forecast-heading p,
+.theme-light .rain-hour-time,
+.theme-light .rain-hour-temperature,
+.theme-light .rain-legend span {
+  color: #71849b;
+}
+
+.theme-light .rain-progress-track {
+  background: #e8eef5;
+}
+
+.theme-light .rain-legend {
+  border-color: #e3eaf2;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+  .alert-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rain-hour-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 500px) {
+  .alert-status-card {
+    padding: 21px;
+  }
+
+  .alert-status-card h2 {
+    font-size: 21px;
+  }
+
+  .rain-forecast-card {
+    padding: 17px;
+  }
+
+  .rain-hour-list {
+    gap: 22px 14px;
+  }
+
+  .rain-legend {
+    gap: 12px;
+  }
+}
+
+
+/* ==============================
+   HISTORY PAGE
+============================== */
+
+.history-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.history-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.history-eyebrow {
+  color: #55a9ff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  margin-bottom: 8px;
+}
+
+.history-heading h2 {
+  margin: 0 0 8px;
+  color: var(--text-primary, #ffffff);
+  font-size: 22px;
+}
+
+.history-heading p {
+  margin: 0;
+  color: var(--text-secondary, #a5b5c8);
+  font-size: 13px;
+}
+
+.history-clear-button {
+  border: 1px solid rgba(239, 100, 100, 0.25);
+  background: rgba(239, 100, 100, 0.10);
+  color: #ff8585;
+  padding: 11px 15px;
+  border-radius: 11px;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.history-clear-button:hover {
+  background: rgba(239, 100, 100, 0.18);
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.history-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 19px;
+  border-radius: 16px;
+  background: rgba(19, 43, 70, 0.82);
+  border: 1px solid rgba(130, 180, 230, 0.15);
+}
+
+.history-weather-icon {
+  width: 49px;
+  height: 49px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: rgba(54, 159, 255, 0.13);
+  font-size: 24px;
+}
+
+.history-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.history-details h3 {
+  margin: 0 0 6px;
+  color: #ffffff;
+  font-size: 16px;
+}
+
+.history-details p {
+  margin: 0 0 8px;
+  color: #91a7c0;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.history-temperature {
+  color: #67b8ff;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.history-open-button {
+  flex-shrink: 0;
+  border: none;
+  background: rgba(54, 159, 255, 0.13);
+  color: #75bdff;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.history-open-button:hover {
+  background: rgba(54, 159, 255, 0.23);
+}
+
+.history-empty {
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 30px;
+  border-radius: 18px;
+  background: rgba(19, 43, 70, 0.55);
+  border: 1px dashed rgba(130, 180, 230, 0.22);
+}
+
+.history-empty-icon {
+  font-size: 42px;
+  margin-bottom: 14px;
+}
+
+.history-empty h3 {
+  margin: 0 0 8px;
+  color: #ffffff;
+  font-size: 17px;
+}
+
+.history-empty p {
+  margin: 0;
+  color: #91a7c0;
+  font-size: 13px;
+}
+
+/* LIGHT MODE */
+
+.theme-light .history-card,
+.theme-light .history-empty {
+  background: #ffffff;
+  border-color: #e0e8f1;
+}
+
+.theme-light .history-details h3,
+.theme-light .history-empty h3 {
+  color: #19324d;
+}
+
+.theme-light .history-details p,
+.theme-light .history-empty p {
+  color: #71849b;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  .history-card {
+    gap: 11px;
+    padding: 14px;
+  }
+
+  .history-weather-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .history-details h3 {
+    font-size: 14px;
+  }
+
+  .history-open-button {
+    padding: 9px 10px;
+  }
+}
+
+
+/* ==============================
+   SETTINGS PAGE
+============================== */
+
+.settings-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.settings-heading {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.settings-heading-icon {
+  width: 55px;
+  height: 55px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: rgba(54, 159, 255, 0.13);
+  font-size: 25px;
+}
+
+.settings-eyebrow {
+  color: #55a9ff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  margin-bottom: 6px;
+}
+
+.settings-heading h2 {
+  color: var(--text-primary, #ffffff);
+  font-size: 23px;
+  margin: 0 0 5px;
+}
+
+.settings-heading p {
+  color: var(--text-secondary, #a5b5c8);
+  font-size: 13px;
+  margin: 0;
+}
+
+.settings-card {
+  padding: 24px;
+  border-radius: 19px;
+  background: rgba(19, 43, 70, 0.82);
+  border: 1px solid rgba(130, 180, 230, 0.15);
+}
+
+.settings-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+
+.settings-card-heading h3 {
+  margin: 0 0 6px;
+  color: #ffffff;
+  font-size: 17px;
+}
+
+.settings-card-heading p {
+  margin: 0;
+  color: #91a7c0;
+  font-size: 12px;
+}
+
+.settings-app-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: rgba(54, 159, 255, 0.14);
+  font-size: 23px;
+}
+
+.setting-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 21px 0;
+}
+
+.setting-description {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+.setting-icon {
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: rgba(54, 159, 255, 0.12);
+  font-size: 20px;
+}
+
+.setting-description h4 {
+  margin: 0 0 6px;
+  color: #ffffff;
+  font-size: 14px;
+}
+
+.setting-description p {
+  margin: 0;
+  color: #91a7c0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.settings-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* THEME OPTIONS */
+
+.setting-theme-options,
+.setting-unit-options {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.theme-option,
+.unit-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 13px;
+  border-radius: 11px;
+  border: 1px solid rgba(130, 180, 230, 0.17);
+  background: rgba(255, 255, 255, 0.04);
+  color: #a8bad0;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.theme-option.selected,
+.unit-option.selected {
+  background: rgba(54, 159, 255, 0.15);
+  color: #76beff;
+  border-color: #369fff;
+}
+
+.setting-check {
+  color: #58c6a0;
+  font-weight: 900;
+}
+
+.unit-option strong {
+  font-size: 14px;
+}
+
+/* TOGGLE */
+
+.setting-toggle {
+  width: 51px;
+  height: 29px;
+  flex-shrink: 0;
+  position: relative;
+  border: none;
+  border-radius: 30px;
+  background: #536579;
+  padding: 3px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.setting-toggle.enabled {
+  background: #2788e9;
+}
+
+.toggle-circle {
+  display: block;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.2s ease;
+}
+
+.setting-toggle.enabled .toggle-circle {
+  transform: translateX(22px);
+}
+
+/* SOURCE */
+
+.source-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #78c5a6;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.source-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #42c795;
+}
+
+/* INFORMATION */
+
+.settings-information {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 21px;
+  border-radius: 16px;
+  background: rgba(54, 159, 255, 0.09);
+  border: 1px solid rgba(54, 159, 255, 0.17);
+}
+
+.information-icon {
+  font-size: 22px;
+}
+
+.settings-information h3 {
+  margin: 0 0 8px;
+  color: var(--text-primary, #ffffff);
+  font-size: 14px;
+}
+
+.settings-information p {
+  margin: 0;
+  color: var(--text-secondary, #a5b5c8);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.settings-information a {
+  display: inline-block;
+  margin-top: 11px;
+  color: #69b8ff;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.settings-information a:hover {
+  text-decoration: underline;
+}
+
+/* FOOTER */
+
+.settings-version {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #829bb5;
+  font-size: 11px;
+  padding: 5px 2px;
+}
+
+/* LIGHT MODE */
+
+.theme-light .settings-card {
+  background: #ffffff;
+  border-color: #e0e8f1;
+}
+
+.theme-light .settings-card-heading h3,
+.theme-light .setting-description h4 {
+  color: #19324d;
+}
+
+.theme-light .settings-card-heading p,
+.theme-light .setting-description p {
+  color: #71849b;
+}
+
+.theme-light .settings-divider {
+  background: #e6edf4;
+}
+
+.theme-light .theme-option,
+.theme-light .unit-option {
+  background: #f4f7fb;
+  border-color: #e0e8f1;
+  color: #52677e;
+}
+
+.theme-light .theme-option.selected,
+.theme-light .unit-option.selected {
+  background: #e5f2ff;
+  color: #1976d2;
+  border-color: #369fff;
+}
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+  .settings-card {
+    padding: 18px;
+  }
+
+  .setting-item {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .setting-theme-options,
+  .setting-unit-options {
+    width: 100%;
+  }
+
+  .theme-option,
+  .unit-option {
+    flex: 1;
+  }
+
+  .setting-toggle {
+    align-self: flex-end;
+  }
+
+  .source-setting {
+    align-items: flex-start;
+  }
+
+  .settings-version {
+    flex-direction: column;
+    gap: 5px;
+  }
+}
+
+
+/* WEATHER PHOTO BACKGROUND */
+
+.current-weather.weather-photo-background {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  min-height: 300px;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 24px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.22);
+  transition: background-image 0.5s ease;
+}
+
+.weather-photo-background .current-copy {
+  position: relative;
+  z-index: 2;
+}
+
+.weather-photo-background .weather-symbol {
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 8px 15px rgba(0, 0, 0, 0.35));
+}
+
+.weather-photo-background .eyebrow,
+.weather-photo-background .temperature,
+.weather-photo-background .current-copy h2,
+.weather-photo-background .current-copy p {
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+}
+
+.weather-location-tag {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 18px;
+  padding: 8px 13px;
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  font-size: 12px;
+  backdrop-filter: blur(10px);
+}
+
+@media (max-width: 600px) {
+  .current-weather.weather-photo-background {
+    min-height: 260px;
+    padding: 24px;
+    background-position: center;
+  }
+
+  .weather-photo-background .weather-symbol {
+    transform: scale(0.8);
+  }
+}
+
+
+/* ===================================
+   WEATHERPRO FULL SCREEN BACKGROUND
+=================================== */
+
+.weather-app {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  background: transparent !important;
+}
+
+/* Foto memenuhi seluruh layar */
+.weather-app::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-image:
+    linear-gradient(
+      110deg,
+      rgba(3, 15, 32, 0.60),
+      rgba(3, 15, 32, 0.32),
+      rgba(3, 15, 32, 0.58)
+    ),
+    var(--weather-background, linear-gradient(135deg, #183b5c, #071426));
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transform: scale(1.02);
+  pointer-events: none;
+}
+
+/* Lapisan gelap supaya teks terbaca */
+.weather-app::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgba(3, 14, 29, 0.12);
+  pointer-events: none;
+}
+
+/* Sidebar seperti referensi */
+.weather-app .sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  background: rgba(4, 20, 39, 0.84);
+  border-right: 1px solid rgba(76, 174, 255, 0.35);
+  box-shadow: 8px 0 35px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* Area utama transparan */
+.weather-app .main-content {
+  position: relative;
+  min-width: 0;
+  background: transparent;
+}
+
+/* Header transparan */
+.weather-app .topbar {
+  padding: 13px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 18px;
+  background: rgba(7, 26, 49, 0.43);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Search bar */
+.weather-app .top-search {
+  background: rgba(7, 28, 53, 0.58);
+  border: 1px solid rgba(166, 207, 255, 0.35);
+  border-radius: 30px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.weather-app .top-search input {
+  color: #ffffff;
+}
+
+.weather-app .top-search input::placeholder {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* Judul halaman */
+.weather-app .page-heading h1,
+.weather-app .page-heading p {
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+}
+
+/* Semua panel menggunakan efek kaca */
+.weather-app .glass,
+.weather-app .metric-card,
+.weather-app .forecast-panel,
+.weather-app .map-location-card,
+.weather-app .alert-summary-card,
+.weather-app .rain-forecast-card,
+.weather-app .history-card,
+.weather-app .history-empty,
+.weather-app .settings-card {
+  background: rgba(7, 26, 47, 0.70);
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.17);
+  backdrop-filter: blur(17px);
+  -webkit-backdrop-filter: blur(17px);
+}
+
+/* Kartu cuaca utama */
+.weather-app .current-weather {
+  background: rgba(7, 27, 49, 0.36);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* Navigasi aktif dengan cahaya biru */
+.weather-app .nav-item.active {
+  color: #ffffff;
+  background: linear-gradient(
+    100deg,
+    rgba(0, 157, 255, 0.72),
+    rgba(22, 91, 190, 0.55)
+  );
+  border: 1px solid rgba(85, 190, 255, 0.65);
+  box-shadow:
+    0 0 12px rgba(0, 153, 255, 0.45),
+    inset 0 0 12px rgba(255, 255, 255, 0.08);
+}
+
+.weather-app .nav-item {
+  color: #e0edff;
+}
+
+.weather-app .nav-item:hover {
+  background: rgba(48, 144, 255, 0.25);
+  color: #ffffff;
+}
+
+/* Lokasi di sidebar */
+.weather-app .sidebar-location {
+  background: rgba(11, 42, 72, 0.72);
+  border: 1px solid rgba(89, 177, 255, 0.35);
+  backdrop-filter: blur(12px);
+}
+
+/* Footer */
+.weather-app .app-footer {
+  color: rgba(255, 255, 255, 0.75);
+  text-align: center;
+  padding: 25px 10px;
+}
+
+/* Pastikan halaman terang tetap nyaman dibaca */
+.weather-app.theme-light::before {
+  background-image:
+    linear-gradient(
+      rgba(5, 20, 40, 0.42),
+      rgba(5, 20, 40, 0.52)
+    ),
+    var(--weather-background, linear-gradient(135deg, #183b5c, #071426));
+}
+
+.weather-app.theme-light .sidebar {
+  background: rgba(7, 28, 52, 0.78);
+}
+
+/* Tampilan HP */
+@media (max-width: 700px) {
+  .weather-app::before {
+    background-position: center;
+  }
+
+  .weather-app .sidebar {
+    height: auto;
+    background: rgba(4, 20, 39, 0.94);
+  }
+
+  .weather-app .topbar {
+    padding: 12px;
+  }
+
+  .weather-app .top-search {
+    border-radius: 15px;
+  }
+}
+
+
+/* MAP PAGE IMPROVEMENTS */
+
+.map-page-real {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.map-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.map-heading h2 {
+  margin: 8px 0;
+  font-size: 27px;
+  font-weight: 800;
+}
+
+.map-heading p {
+  color: var(--muted);
+  margin: 0;
+}
+
+.map-eyebrow {
+  color: #57c8ed;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.map-source {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 15px;
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  background: var(--panel);
+  font-size: 12px;
+}
+
+.map-live-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  display: inline-block;
+  border-radius: 50%;
+  background: #37e49a;
+  box-shadow: 0 0 12px #37e49a;
+}
+
+.real-map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(280px, 0.8fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.real-map-container {
+  position: relative;
+  height: 590px;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 23px;
+  background: #10243d;
+}
+
+.weather-leaflet-map {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.map-live-label,
+.map-coordinate-label {
+  position: absolute;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 14px;
+  color: white;
+  background: rgba(5, 17, 34, 0.88);
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 12px;
+  backdrop-filter: blur(12px);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.map-live-label {
+  top: 15px;
+  left: 15px;
+}
+
+.map-coordinate-label {
+  right: 15px;
+  bottom: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.map-weather-panel {
+  padding: 22px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 23px;
+  backdrop-filter: blur(18px);
+}
+
+.map-panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 23px;
+}
+
+.map-panel-heading > span {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: rgba(65, 160, 255, 0.16);
+  font-size: 20px;
+}
+
+.map-panel-heading h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+
+.map-panel-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.map-place-info {
+  padding: 17px;
+  margin-bottom: 13px;
+  background: rgba(76, 155, 255, 0.10);
+  border: 1px solid rgba(88, 166, 255, 0.17);
+  border-radius: 16px;
+}
+
+.map-place-info > span {
+  color: #59baff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.map-place-info h2 {
+  margin: 10px 0 5px;
+  font-size: 23px;
+}
+
+.map-place-info p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.map-weather-stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 2px;
+  border-bottom: 1px solid var(--border);
+}
+
+.map-weather-stat span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.map-weather-stat strong {
+  text-align: right;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.map-panel-footer {
+  display: flex;
+  gap: 8px;
+  margin: 17px 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.map-panel-footer span {
+  color: #37e49a;
+}
+
+.map-open-link {
+  display: block;
+  padding: 13px;
+  text-align: center;
+  color: white;
+  text-decoration: none;
+  background: linear-gradient(135deg, #258ff0, #36b9e7);
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  transition: .2s;
+}
+
+.map-open-link:hover {
+  filter: brightness(1.15);
+  transform: translateY(-2px);
+}
+
+.weather-map-marker {
+  background: transparent;
+  border: none;
+}
+
+.map-marker-pin {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  background: #168cff;
+  border: 4px solid white;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  box-shadow: 0 4px 18px rgba(0,0,0,.45);
+}
+
+.map-marker-pin span {
+  width: 9px;
+  height: 9px;
+  background: white;
+  border-radius: 50%;
+}
+
+.map-popup {
+  min-width: 150px;
+  color: #14243a;
+}
+
+.map-popup p {
+  margin: 5px 0;
+}
+
+.map-popup small {
+  color: #66758a;
+}
+
+.map-empty {
+  padding: 55px 20px;
+  text-align: center;
+}
+
+/* MAP RESPONSIVE */
+
+@media (max-width: 950px) {
+  .real-map-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .real-map-container {
+    height: 480px;
+  }
+}
+
+@media (max-width: 600px) {
+  .map-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .map-heading h2 {
+    font-size: 22px;
+  }
+
+  .real-map-container {
+    height: 390px;
+  }
+
+  .map-weather-panel {
+    padding: 17px;
+  }
+
+  .map-coordinate-label {
+    font-size: 9px;
+  }
+}
+
+
+/* FIX: MAP LABEL OVERLAPPING ZOOM CONTROL */
+
+.weather-leaflet-map .leaflet-top.leaflet-left {
+  top: 65px;
+  left: 10px;
+}
+
+.map-live-label {
+  top: 15px;
+  left: 15px;
+  z-index: 500;
+  pointer-events: none;
+}
+
+
+/* =====================================
+   WEATHERPRO - FULL GLASSMORPHISM THEME
+===================================== */
+
+:root {
+  --glass-bg: rgba(13, 29, 52, 0.38);
+  --glass-bg-light: rgba(255, 255, 255, 0.09);
+  --glass-border: rgba(255, 255, 255, 0.20);
+  --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+  --glass-blur: blur(22px) saturate(150%);
+}
+
+/* GLOBAL GLASS */
+
+.sidebar,
+.topbar,
+.card,
+.panel,
+.content-card,
+.hourly-card,
+.forecast-item,
+.weather-detail,
+.weather-stat,
+.alert-card,
+.history-item,
+.setting-item,
+.map-weather-panel,
+.map-source,
+.search-box,
+.icon-button,
+.map-live-label,
+.map-coordinate-label {
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
+}
+
+/* SIDEBAR GLASS */
+
+.sidebar {
+  background: rgba(5, 18, 37, 0.48) !important;
+  border-right: 1px solid rgba(255,255,255,.18) !important;
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+}
+
+.sidebar a:hover,
+.sidebar a.active,
+.nav-item:hover,
+.nav-item.active {
+  background: rgba(87, 166, 255, 0.20) !important;
+  border: 1px solid rgba(110, 190, 255, 0.30) !important;
+  box-shadow: inset 0 0 15px rgba(255,255,255,.05);
+}
+
+/* MAIN GLASS CARDS */
+
+.card,
+.panel,
+.content-card,
+.hourly-card,
+.forecast-item,
+.alert-card,
+.history-item,
+.setting-item {
+  background: rgba(15, 35, 61, 0.40) !important;
+  border: 1px solid rgba(255,255,255,.19) !important;
+  border-radius: 20px;
+  backdrop-filter: blur(24px) saturate(155%);
+  -webkit-backdrop-filter: blur(24px) saturate(155%);
+  transition: background .25s ease, transform .25s ease;
+}
+
+.card:hover,
+.panel:hover,
+.hourly-card:hover,
+.forecast-item:hover {
+  background: rgba(35, 64, 99, 0.52) !important;
+  border-color: rgba(255,255,255,.30) !important;
+}
+
+/* WEATHER HERO */
+
+.weather-hero,
+.current-weather,
+.weather-main-card {
+  border: 1px solid rgba(255,255,255,.27) !important;
+  box-shadow: 0 20px 60px rgba(0,0,0,.28);
+  backdrop-filter: blur(8px);
+}
+
+/* WEATHER DETAIL GLASS */
+
+.weather-detail,
+.weather-stat {
+  background: rgba(255,255,255,.10) !important;
+  border: 1px solid rgba(255,255,255,.20) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+/* SEARCH GLASS */
+
+.search-box {
+  background: rgba(255,255,255,.10) !important;
+  border: 1px solid rgba(255,255,255,.22) !important;
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.10);
+}
+
+.search-box:focus-within {
+  border-color: rgba(80,180,255,.65) !important;
+  box-shadow: 0 0 20px rgba(55,160,255,.15);
+}
+
+/* BUTTON GLASS */
+
+.icon-button,
+.secondary-button,
+.unit-option {
+  background: rgba(255,255,255,.10) !important;
+  border: 1px solid rgba(255,255,255,.22) !important;
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+}
+
+.primary-button,
+.map-open-link {
+  background: linear-gradient(
+    135deg,
+    rgba(42,145,255,.85),
+    rgba(54,205,230,.75)
+  ) !important;
+  border: 1px solid rgba(255,255,255,.35);
+  box-shadow: 0 8px 25px rgba(30,140,255,.22);
+}
+
+/* MAP GLASS */
+
+.map-weather-panel {
+  background: rgba(9, 26, 48, 0.50) !important;
+  border: 1px solid rgba(255,255,255,.22) !important;
+  backdrop-filter: blur(25px) saturate(160%);
+  -webkit-backdrop-filter: blur(25px) saturate(160%);
+}
+
+.map-place-info {
+  background: rgba(80,160,255,.13) !important;
+  border: 1px solid rgba(255,255,255,.18) !important;
+  backdrop-filter: blur(15px);
+}
+
+.map-live-label,
+.map-coordinate-label {
+  background: rgba(7, 22, 43, .70) !important;
+  border: 1px solid rgba(255,255,255,.25) !important;
+  backdrop-filter: blur(20px);
+}
+
+/* TOPBAR GLASS */
+
+.topbar {
+  background: rgba(8, 25, 46, .28);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 18px;
+  padding: 16px 20px;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* SETTINGS GLASS */
+
+.toggle {
+  border: 1px solid rgba(255,255,255,.22);
+  box-shadow: inset 0 1px 4px rgba(0,0,0,.15);
+}
+
+/* LIGHT MODE GLASS */
+
+.light-mode .sidebar,
+.light-mode .card,
+.light-mode .panel,
+.light-mode .content-card,
+.light-mode .hourly-card,
+.light-mode .forecast-item,
+.light-mode .alert-card,
+.light-mode .history-item,
+.light-mode .setting-item,
+.light-mode .map-weather-panel {
+  background: rgba(245, 250, 255, .48) !important;
+  border-color: rgba(255,255,255,.65) !important;
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+}
+
+/* MOBILE GLASS */
+
+@media (max-width: 760px) {
+  .sidebar {
+    background: rgba(5, 18, 37, .76) !important;
+    backdrop-filter: blur(28px) saturate(160%);
+    -webkit-backdrop-filter: blur(28px) saturate(160%);
+  }
+
+  .topbar {
+    padding: 13px;
+  }
+
+  .card,
+  .panel,
+  .content-card {
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+}
+
+
+/* LOCATION CITY INFORMATION */
+
+.location-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+}
+
+.location-heading > span {
+  font-size: 23px;
+}
+
+.location-heading h2 {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.location-heading .location-address {
+  margin: 5px 0;
+  color: #b8d4ef;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.location-heading p:last-child {
+  margin: 5px 0 0;
+  color: #42e5a0;
+  font-size: 12px;
+}
+
+
+/* ==========================================
+   WEATHERPRO - REAL GLASSMORPHISM OVERRIDE
+========================================== */
+
+:root {
+  --glass-surface: rgba(12, 31, 55, 0.30);
+  --glass-surface-strong: rgba(12, 31, 55, 0.48);
+  --glass-outline: rgba(255, 255, 255, 0.22);
+  --glass-blur: 24px;
+}
+
+/* SEMUA PANEL KACA */
+
+.glass,
+.metric-card,
+.forecast-panel,
+.panel,
+.card,
+.content-card,
+.hourly-card,
+.hour-item,
+.day-item,
+.forecast-item,
+.alert-card,
+.history-item,
+.setting-item,
+.map-weather-panel,
+.map-place-info {
+  background: var(--glass-surface) !important;
+  border: 1px solid var(--glass-outline) !important;
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.12),
+    0 12px 35px rgba(0,0,0,.14) !important;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+  background: rgba(5, 19, 38, .38) !important;
+  backdrop-filter: blur(30px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(170%) !important;
+  border-right: 1px solid rgba(255,255,255,.20) !important;
+}
+
+/* TOPBAR */
+
+.topbar {
+  background: rgba(15, 35, 60, .30) !important;
+  border: 1px solid rgba(255,255,255,.20) !important;
+  backdrop-filter: blur(25px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(25px) saturate(160%) !important;
+}
+
+/* LOKASI DAN RINGKASAN */
+
+.location-heading {
+  padding: 17px;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 18px;
+  background: rgba(12, 31, 55, .20);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+/* WEATHER HERO - FOTO TETAP TERLIHAT */
+
+.current-weather,
+.weather-hero,
+.weather-main-card {
+  border: 1px solid rgba(255,255,255,.27) !important;
+  box-shadow: 0 20px 55px rgba(0,0,0,.25) !important;
+}
+
+/* METRIC CARDS */
+
+.metric-card {
+  background: rgba(16, 39, 65, .32) !important;
+  border-radius: 20px !important;
+}
+
+/* FORECAST */
+
+.forecast-panel {
+  background: rgba(10, 29, 51, .34) !important;
+  border-radius: 22px !important;
+}
+
+.hour-item,
+.day-item {
+  background: rgba(255,255,255,.055) !important;
+  border: 1px solid rgba(255,255,255,.13) !important;
+  border-radius: 16px !important;
+}
+
+/* SEARCH BAR */
+
+.search-box {
+  background: rgba(255,255,255,.09) !important;
+  border: 1px solid rgba(255,255,255,.23) !important;
+  backdrop-filter: blur(22px) !important;
+  -webkit-backdrop-filter: blur(22px) !important;
+}
+
+/* MAP */
+
+.map-weather-panel,
+.map-place-info {
+  background: rgba(10, 29, 51, .40) !important;
+  backdrop-filter: blur(25px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(25px) saturate(160%) !important;
+}
+
+/* BUTTONS */
+
+.icon-button,
+.secondary-button,
+.unit-option {
+  background: rgba(255,255,255,.10) !important;
+  border: 1px solid rgba(255,255,255,.23) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+}
+
+/* GLASS HOVER */
+
+.metric-card:hover,
+.hour-item:hover,
+.day-item:hover,
+.alert-card:hover,
+.history-item:hover,
+.setting-item:hover {
+  background: rgba(65, 135, 200, .24) !important;
+  border-color: rgba(255,255,255,.32) !important;
+  transition: .25s ease;
+}
+
+/* LIGHT MODE */
+
+.light-mode .glass,
+.light-mode .metric-card,
+.light-mode .forecast-panel,
+.light-mode .panel,
+.light-mode .card,
+.light-mode .content-card,
+.light-mode .hour-item,
+.light-mode .day-item,
+.light-mode .sidebar,
+.light-mode .topbar {
+  background: rgba(255,255,255,.32) !important;
+  border: 1px solid rgba(255,255,255,.58) !important;
+  backdrop-filter: blur(25px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(25px) saturate(160%) !important;
+}
+
+/* MOBILE */
+
+@media (max-width: 760px) {
+  .sidebar {
+    background: rgba(7, 23, 43, .62) !important;
+    backdrop-filter: blur(28px) !important;
+    -webkit-backdrop-filter: blur(28px) !important;
+  }
+
+  .location-heading,
+  .metric-card,
+  .forecast-panel {
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+  }
+}
+
+
+/* =====================================
+   WEATHERPRO - REAL WEATHER ANIMATION
+===================================== */
+
+.weather-effect {
+  position: relative !important;
+  isolation: isolate;
+  overflow: hidden !important;
+  background-size: cover !important;
+  background-position: center !important;
+}
+
+/* Lapisan efek cuaca */
+.weather-animation {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Konten di atas animasi */
+.weather-effect .current-copy,
+.weather-effect .weather-symbol {
+  position: relative;
+  z-index: 3;
+}
+
+/* HUJAN */
+.weather-effect-rain .weather-animation::before,
+.weather-effect-thunder .weather-animation::before {
+  content: "";
+  position: absolute;
+  inset: -100% -30%;
+  background-image:
+    repeating-linear-gradient(
+      105deg,
+      transparent 0px,
+      transparent 17px,
+      rgba(220, 240, 255, .55) 18px,
+      rgba(220, 240, 255, .55) 19px,
+      transparent 20px,
+      transparent 35px
+    );
+  background-size: 45px 75px;
+  animation: realistic-rain 0.65s linear infinite;
+}
+
+.weather-effect-rain .weather-animation::after,
+.weather-effect-thunder .weather-animation::after {
+  content: "";
+  position: absolute;
+  inset: -100% -30%;
+  background-image:
+    repeating-linear-gradient(
+      105deg,
+      transparent 0px,
+      transparent 29px,
+      rgba(210, 230, 255, .28) 30px,
+      rgba(210, 230, 255, .28) 31px,
+      transparent 32px,
+      transparent 55px
+    );
+  background-size: 75px 110px;
+  animation: realistic-rain 1s linear infinite;
+}
+
+@keyframes realistic-rain {
+  from {
+    transform: translate3d(0, -10%, 0);
+  }
+  to {
+    transform: translate3d(-45px, 100%, 0);
+  }
+}
+
+/* SALJU */
+.weather-effect-snow .weather-animation {
+  background-image:
+    radial-gradient(circle, white 2px, transparent 3px),
+    radial-gradient(circle, rgba(255,255,255,.8) 2px, transparent 3px),
+    radial-gradient(circle, rgba(255,255,255,.7) 1px, transparent 2px);
+  background-size: 90px 100px, 130px 150px, 60px 80px;
+  animation: snow-fall 9s linear infinite;
+}
+
+@keyframes snow-fall {
+  from {
+    background-position: 0 -100px, 40px -150px, 20px -80px;
+  }
+  to {
+    background-position: 40px 500px, 100px 600px, -30px 400px;
+  }
+}
+
+/* BADAI PETIR */
+.weather-effect-thunder .weather-animation {
+  animation: lightning-flash 6s infinite;
+}
+
+@keyframes lightning-flash {
+  0%, 88%, 92%, 100% {
+    background-color: transparent;
+  }
+  89% {
+    background-color: rgba(220, 235, 255, .38);
+  }
+  90% {
+    background-color: rgba(220, 235, 255, .08);
+  }
+  91% {
+    background-color: rgba(220, 235, 255, .30);
+  }
+}
+
+/* KABUT */
+.weather-effect-fog .weather-animation::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 180%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(235, 245, 255, .16),
+    rgba(255, 255, 255, .34),
+    rgba(235, 245, 255, .12),
+    transparent
+  );
+  animation: fog-movement 12s ease-in-out infinite alternate;
+}
+
+@keyframes fog-movement {
+  from {
+    transform: translateX(-40%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* BERAWAN */
+.weather-effect-cloudy .weather-animation::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(
+      ellipse at 20% 40%,
+      rgba(225, 240, 255, .23),
+      transparent 40%
+    ),
+    radial-gradient(
+      ellipse at 75% 30%,
+      rgba(225, 240, 255, .18),
+      transparent 45%
+    );
+  animation: cloud-movement 18s ease-in-out infinite alternate;
+}
+
+@keyframes cloud-movement {
+  from {
+    transform: translateX(-5%);
+  }
+  to {
+    transform: translateX(8%);
+  }
+}
+
+/* CERAH */
+.weather-effect-clear .weather-animation::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 80% 15%,
+    rgba(255, 218, 130, .35),
+    transparent 45%
+  );
+  animation: sunlight-glow 5s ease-in-out infinite alternate;
+}
+
+@keyframes sunlight-glow {
+  from {
+    opacity: .35;
+  }
+  to {
+    opacity: .85;
+  }
+}
+
+/* HORMATI PENGATURAN ANIMASI PERANGKAT */
+@media (prefers-reduced-motion: reduce) {
+  .weather-animation,
+  .weather-animation::before,
+  .weather-animation::after {
+    animation: none !important;
+  }
+}
+
+
+/* =====================================
+   WEATHERPRO - 7 DAY FORECAST REDESIGN
+===================================== */
+
+.daily-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.daily-list .day-item {
+  display: grid;
+  grid-template-columns: minmax(110px, 1fr) 55px minmax(110px, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+
+  min-height: 76px;
+  padding: 12px 20px;
+
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 17px;
+
+  background: rgba(15, 35, 58, 0.42);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+  transition:
+    background .25s ease,
+    border-color .25s ease,
+    transform .25s ease;
+}
+
+.daily-list .day-item:hover {
+  background: rgba(75, 125, 165, 0.22);
+  border-color: rgba(255, 255, 255, 0.28);
+  transform: translateY(-2px);
+}
+
+/* Nama hari dan tanggal */
+.daily-list .day-item > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.daily-list .day-item > div strong {
+  color: #f1f7ff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.daily-list .day-item > div small {
+  color: #a9bacd;
+  font-size: 12px;
+}
+
+/* Ikon cuaca */
+.daily-list .day-item > svg,
+.daily-list .day-item > div:nth-child(2) {
+  justify-self: center;
+}
+
+/* Kondisi cuaca */
+.daily-list .day-condition {
+  color: #aebfd2;
+  font-size: 13px;
+  justify-self: start;
+}
+
+/* Suhu maksimum dan minimum */
+.daily-list .day-item > strong:last-child {
+  color: #f2f7ff;
+  font-size: 17px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.daily-list .day-item > strong:last-child i {
+  color: #9fb2c8;
+  font-style: normal;
+  font-weight: 500;
+}
+
+/* Hari ini */
+.daily-list .day-item:first-child {
+  background: rgba(65, 125, 180, 0.22);
+  border-color: rgba(140, 195, 245, 0.28);
+}
+
+/* Responsive HP */
+@media (max-width: 700px) {
+  .daily-list {
+    gap: 8px;
+  }
+
+  .daily-list .day-item {
+    grid-template-columns: minmax(75px, 1fr) 40px auto;
+    gap: 10px;
+    min-height: 68px;
+    padding: 10px 12px;
+  }
+
+  .daily-list .day-condition {
+    display: none;
+  }
+
+  .daily-list .day-item > div strong {
+    font-size: 13px;
+  }
+
+  .daily-list .day-item > div small {
+    font-size: 11px;
+  }
+
+  .daily-list .day-item > strong:last-child {
+    font-size: 14px;
+  }
+
+  .daily-list .day-item > svg {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+
+/* ==========================================
+   LOCATION HEADING - TANPA EFEK KACA
+   Foto background terlihat jelas di belakang teks
+========================================== */
+
+.location-heading {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 13px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.location-heading::before,
+.location-heading::after {
+  content: none !important;
+  display: none !important;
+}
+
+.location-heading h2,
+.location-heading .location-address,
+.location-heading p {
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+}
+
+
+/* =========================================
+   WEATHERPRO - CURRENT WEATHER GLASS CARD
+   Foto tetap terlihat di belakang kartu
+========================================= */
+
+.current-weather.weather-effect {
+  /* Kaca lebih bening agar pemandangan di belakang tetap terlihat */
+  background: rgba(7, 20, 38, 0.12) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.38) !important;
+  border-radius: 24px;
+  backdrop-filter: blur(2px) saturate(120%) !important;
+  -webkit-backdrop-filter: blur(2px) saturate(120%) !important;
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.20) !important;
+}
+
+/* Konten tetap tajam dan mudah dibaca */
+.current-weather .current-copy,
+.current-weather .weather-symbol {
+  position: relative;
+  z-index: 3;
+}
+
+.current-weather .eyebrow,
+.current-weather .temperature,
+.current-weather .current-copy h2,
+.current-weather .current-copy p,
+.current-weather .weather-location-tag {
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.42);
+}
+
+/* Tampilan mobile */
+@media (max-width: 700px) {
+  .current-weather.weather-effect {
+    backdrop-filter: blur(2px) saturate(120%) !important;
+    -webkit-backdrop-filter: blur(2px) saturate(120%) !important;
+  }
+}
+
+
+/* =========================================
+   WEATHERPRO - FINAL CLEAR GLASS REFINEMENT
+   Kartu cuaca transparan, foto belakang tetap terlihat
+========================================= */
+
+.current-weather.weather-effect {
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+  background: rgba(255, 255, 255, 0.10) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.42) !important;
+  border-radius: 24px !important;
+  -webkit-backdrop-filter: blur(1.5px) saturate(125%) !important;
+  backdrop-filter: blur(1.5px) saturate(125%) !important;
+  box-shadow:
+    0 18px 45px rgba(0, 0, 0, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Teks tetap terbaca di atas foto yang terang maupun gelap */
+.current-weather.weather-effect .eyebrow,
+.current-weather.weather-effect .temperature,
+.current-weather.weather-effect .current-copy h2,
+.current-weather.weather-effect .current-copy p,
+.current-weather.weather-effect .weather-location-tag {
+  color: #ffffff !important;
+  text-shadow:
+    0 2px 5px rgba(0, 0, 0, 0.55),
+    0 5px 18px rgba(0, 0, 0, 0.28) !important;
+}
+
+/* Ikon tetap berada di atas efek animasi cuaca */
+.current-weather.weather-effect .current-copy,
+.current-weather.weather-effect .weather-symbol {
+  position: relative !important;
+  z-index: 3 !important;
+}
+
+/* Jaga kenyamanan di layar kecil */
+@media (max-width: 700px) {
+  .current-weather.weather-effect {
+    min-height: 245px;
+    padding: 22px 18px !important;
+    border-radius: 21px !important;
+    -webkit-backdrop-filter: blur(1.5px) saturate(125%) !important;
+    backdrop-filter: blur(1.5px) saturate(125%) !important;
+  }
+}
+
+
+/* =========================================
+   WEATHERPRO - HOURLY & 7-DAY FORECAST POLISH
+   Panel ramalan menyatu dengan tema foto + kaca
+========================================= */
+
+.weather-app .forecast-panel {
+  background: rgba(8, 27, 48, 0.48) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-radius: 22px !important;
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+  -webkit-backdrop-filter: blur(9px) saturate(125%) !important;
+  backdrop-filter: blur(9px) saturate(125%) !important;
+}
+
+.weather-app .panel-title {
+  margin-bottom: 18px;
+}
+
+.weather-app .panel-title h3 {
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+}
+
+.weather-app .panel-title span {
+  color: rgba(235, 244, 255, 0.78);
+}
+
+/* Ramalan per jam */
+.weather-app .hourly-list {
+  gap: 11px;
+  padding: 2px 2px 8px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(190, 220, 255, 0.42) transparent;
+}
+
+.weather-app .hour-item {
+  min-height: 145px;
+  padding: 15px 9px;
+  gap: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.075);
+  transition:
+    transform 0.22s ease,
+    background 0.22s ease,
+    border-color 0.22s ease;
+}
+
+.weather-app .hour-item:hover {
+  transform: translateY(-3px);
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.30);
+}
+
+.weather-app .hour-item small,
+.weather-app .hour-item em {
+  color: rgba(235, 244, 255, 0.75);
+}
+
+.weather-app .hour-item strong {
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+/* Ramalan 7 hari */
+.weather-app .daily-list {
+  gap: 7px;
+}
+
+.weather-app .daily-list .day-item {
+  min-height: 70px;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 14px;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.weather-app .daily-list .day-item:hover {
+  transform: translateX(3px);
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.20);
+}
+
+.weather-app .daily-list .day-item:first-child {
+  background: rgba(105, 177, 238, 0.18);
+  border: 1px solid rgba(190, 224, 255, 0.28);
+}
+
+.weather-app .daily-list .day-item > div strong,
+.weather-app .daily-list .day-item > strong:last-child {
+  color: #ffffff;
+}
+
+.weather-app .daily-list .day-item > div small,
+.weather-app .daily-list .day-item .day-condition,
+.weather-app .daily-list .day-item > strong:last-child i {
+  color: rgba(235, 244, 255, 0.72);
+}
+
+/* Mobile: ramalan per jam tetap bisa digeser */
+@media (max-width: 700px) {
+  .weather-app .forecast-panel {
+    padding: 18px 14px !important;
+    border-radius: 19px !important;
+    -webkit-backdrop-filter: blur(7px) saturate(120%) !important;
+    backdrop-filter: blur(7px) saturate(120%) !important;
+  }
+
+  .weather-app .hourly-list {
+    grid-template-columns: repeat(8, 76px);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding-bottom: 10px;
+  }
+
+  .weather-app .hour-item {
+    min-height: 135px;
+  }
+}
+
+
+/* =========================================
+   WEATHERPRO - SUBTLE WEATHER MOTION
+   Gerakan lembut, tidak mengganggu keterbacaan
+========================================= */
+
+/* Foto latar bergerak sangat perlahan agar terasa hidup */
+.weather-app::before {
+  animation: weatherBackgroundDrift 38s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes weatherBackgroundDrift {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.075);
+  }
+}
+
+/* Kartu cuaca muncul dengan lembut saat halaman dibuka */
+.current-weather.weather-effect {
+  animation: weatherCardAppear 0.75s cubic-bezier(0.2, 0.7, 0.25, 1) both;
+}
+
+@keyframes weatherCardAppear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Ikon cuaca sedikit melayang */
+.current-weather.weather-effect .weather-symbol .weather-icon {
+  animation: weatherIconFloat 5s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes weatherIconFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+/* Cahaya tipis di tepi kartu kaca */
+.current-weather.weather-effect::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(
+    125deg,
+    rgba(255, 255, 255, 0.13) 0%,
+    rgba(255, 255, 255, 0.025) 34%,
+    transparent 62%
+  );
+}
+
+/* Hormati pengaturan reduced motion perangkat */
+@media (prefers-reduced-motion: reduce) {
+  .weather-app::before,
+  .current-weather.weather-effect,
+  .current-weather.weather-effect .weather-symbol .weather-icon {
+    animation: none !important;
+    will-change: auto !important;
+  }
+
+  .weather-app .hour-item,
+  .weather-app .daily-list .day-item {
+    transition: none !important;
+  }
+}
+
+
+/* =========================================
+   WEATHERPRO - CONDITION-BASED WEATHER FX
+   Efek visual berbeda mengikuti kode cuaca
+========================================= */
+
+/* Lapisan animasi tidak menghalangi teks atau ikon */
+.current-weather.weather-effect .weather-animation {
+  z-index: 1;
+  opacity: 1;
+  border-radius: inherit;
+}
+
+/* CERAH: cahaya matahari lembut dan sinar tipis */
+.current-weather.weather-effect-clear .weather-animation::before {
+  inset: -12%;
+  background:
+    radial-gradient(
+      circle at 82% 16%,
+      rgba(255, 226, 155, 0.42) 0,
+      rgba(255, 210, 120, 0.18) 17%,
+      transparent 43%
+    );
+  animation: clearSunBreathing 7s ease-in-out infinite alternate;
+}
+
+.current-weather.weather-effect-clear .weather-animation::after {
+  content: "";
+  position: absolute;
+  inset: -18%;
+  background: repeating-conic-gradient(
+    from 0deg at 82% 16%,
+    rgba(255, 232, 180, 0.10) 0deg 2deg,
+    transparent 2deg 13deg
+  );
+  -webkit-mask-image: radial-gradient(
+    circle at 82% 16%,
+    #000 0,
+    transparent 47%
+  );
+  mask-image: radial-gradient(
+    circle at 82% 16%,
+    #000 0,
+    transparent 47%
+  );
+  transform-origin: 82% 16%;
+  animation: clearSunRays 48s linear infinite;
+}
+
+@keyframes clearSunBreathing {
+  from {
+    opacity: 0.48;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 0.92;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes clearSunRays {
+  to {
+    transform: rotate(12deg);
+  }
+}
+
+/* BERAWAN: gumpalan awan bergerak perlahan */
+.current-weather.weather-effect-cloudy .weather-animation::before {
+  inset: -28% -18%;
+  background:
+    radial-gradient(
+      ellipse at 18% 42%,
+      rgba(241, 247, 255, 0.25) 0,
+      transparent 34%
+    ),
+    radial-gradient(
+      ellipse at 63% 24%,
+      rgba(225, 239, 255, 0.20) 0,
+      transparent 37%
+    ),
+    radial-gradient(
+      ellipse at 90% 58%,
+      rgba(227, 239, 252, 0.16) 0,
+      transparent 32%
+    );
+  filter: blur(10px);
+  animation: softCloudDrift 24s ease-in-out infinite alternate;
+}
+
+.current-weather.weather-effect-cloudy .weather-animation::after {
+  content: "";
+  position: absolute;
+  inset: 10% -45%;
+  background: linear-gradient(
+    105deg,
+    transparent 20%,
+    rgba(236, 245, 255, 0.10) 48%,
+    transparent 72%
+  );
+  filter: blur(12px);
+  animation: cloudVeilDrift 18s ease-in-out infinite alternate;
+}
+
+@keyframes softCloudDrift {
+  from {
+    transform: translate3d(-3%, 1%, 0) scale(0.98);
+  }
+  to {
+    transform: translate3d(5%, -2%, 0) scale(1.05);
+  }
+}
+
+@keyframes cloudVeilDrift {
+  from {
+    transform: translateX(-12%);
+    opacity: 0.28;
+  }
+  to {
+    transform: translateX(12%);
+    opacity: 0.72;
+  }
+}
+
+/* HUJAN: lapisan hujan depan dan belakang dengan intensitas berbeda */
+.current-weather.weather-effect-rain .weather-animation::before {
+  opacity: 0.62;
+  background-image:
+    repeating-linear-gradient(
+      108deg,
+      transparent 0 15px,
+      rgba(226, 242, 255, 0.58) 16px 17px,
+      transparent 18px 34px
+    );
+  background-size: 58px 92px;
+  filter: blur(0.25px);
+  animation: rainLayerFast 0.78s linear infinite;
+}
+
+.current-weather.weather-effect-rain .weather-animation::after {
+  opacity: 0.36;
+  background-image:
+    repeating-linear-gradient(
+      108deg,
+      transparent 0 25px,
+      rgba(205, 229, 255, 0.62) 26px 28px,
+      transparent 29px 55px
+    );
+  background-size: 88px 126px;
+  animation: rainLayerSlow 1.18s linear infinite;
+}
+
+@keyframes rainLayerFast {
+  from {
+    transform: translate3d(0, -12%, 0);
+  }
+  to {
+    transform: translate3d(-34px, 100%, 0);
+  }
+}
+
+@keyframes rainLayerSlow {
+  from {
+    transform: translate3d(0, -18%, 0);
+  }
+  to {
+    transform: translate3d(-22px, 100%, 0);
+  }
+}
+
+/* BADAI: hujan lebih tebal dan kilatan singkat, bukan terus-menerus */
+.current-weather.weather-effect-thunder .weather-animation {
+  animation: stormFlash 8.5s linear infinite;
+}
+
+.current-weather.weather-effect-thunder .weather-animation::before {
+  opacity: 0.78;
+  background-size: 42px 76px;
+  animation: rainLayerFast 0.52s linear infinite;
+}
+
+.current-weather.weather-effect-thunder .weather-animation::after {
+  opacity: 0.52;
+  background-size: 70px 112px;
+  animation: rainLayerSlow 0.82s linear infinite;
+}
+
+@keyframes stormFlash {
+  0%, 72%, 75%, 100% {
+    background-color: transparent;
+  }
+  73% {
+    background-color: rgba(225, 240, 255, 0.25);
+  }
+  74% {
+    background-color: rgba(225, 240, 255, 0.04);
+  }
+}
+
+/* SALJU: butiran bergerak turun dan sedikit menyamping */
+.current-weather.weather-effect-snow .weather-animation {
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,0.92) 1.4px, transparent 2.5px),
+    radial-gradient(circle, rgba(255,255,255,0.78) 1.8px, transparent 3px),
+    radial-gradient(circle, rgba(255,255,255,0.58) 1px, transparent 2px);
+  background-size: 86px 100px, 132px 148px, 58px 74px;
+  animation: softSnowFall 12s linear infinite;
+}
+
+@keyframes softSnowFall {
+  from {
+    background-position: 0 -100px, 38px -148px, 20px -74px;
+  }
+  to {
+    background-position: 35px 360px, 92px 440px, -22px 310px;
+  }
+}
+
+/* KABUT: lapisan kabut tipis melintas perlahan */
+.current-weather.weather-effect-fog .weather-animation::before {
+  inset: 12% -55%;
+  width: 210%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(236, 244, 252, 0.05) 23%,
+    rgba(244, 248, 255, 0.22) 48%,
+    rgba(236, 244, 252, 0.07) 68%,
+    transparent 100%
+  );
+  filter: blur(13px);
+  animation: fogBankMove 19s ease-in-out infinite alternate;
+}
+
+.current-weather.weather-effect-fog .weather-animation::after {
+  content: "";
+  position: absolute;
+  inset: 48% -65% 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(238, 246, 255, 0.13),
+    transparent
+  );
+  filter: blur(17px);
+  animation: fogLowMove 25s ease-in-out infinite alternate;
+}
+
+@keyframes fogBankMove {
+  from {
+    transform: translateX(-10%);
+    opacity: 0.42;
+  }
+  to {
+    transform: translateX(10%);
+    opacity: 0.86;
+  }
+}
+
+@keyframes fogLowMove {
+  from {
+    transform: translateX(8%);
+  }
+  to {
+    transform: translateX(-8%);
+  }
+}
+
+/* Animasi ikon disesuaikan dengan keadaan cuaca */
+.current-weather.weather-effect-rain .weather-symbol .weather-icon,
+.current-weather.weather-effect-thunder .weather-symbol .weather-icon {
+  animation: weatherIconRainSway 3.8s ease-in-out infinite;
+}
+
+.current-weather.weather-effect-snow .weather-symbol .weather-icon {
+  animation: weatherIconSnowFloat 6s ease-in-out infinite;
+}
+
+.current-weather.weather-effect-clear .weather-symbol .weather-icon {
+  filter:
+    drop-shadow(0 0 13px rgba(255, 218, 130, 0.30))
+    drop-shadow(0 8px 14px rgba(0, 0, 0, 0.20));
+}
+
+@keyframes weatherIconRainSway {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(3px) rotate(-1deg);
+  }
+}
+
+@keyframes weatherIconSnowFloat {
+  0%, 100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(2deg);
+  }
+}
+
+/* Nonaktifkan semua efek tambahan bila pengguna memilih reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .current-weather.weather-effect .weather-animation,
+  .current-weather.weather-effect .weather-animation::before,
+  .current-weather.weather-effect .weather-animation::after,
+  .current-weather.weather-effect .weather-symbol .weather-icon {
+    animation: none !important;
+    will-change: auto !important;
+  }
+}
+
+
+/* =========================================
+   WEATHERPRO - CONDITION-MATCHED PHOTO RAIN
+   Hujan hanya tampil saat API mendeteksi hujan/badai
+========================================= */
+
+.weather-app:has(.current-weather.weather-effect-rain)::after,
+.weather-app:has(.current-weather.weather-effect-thunder)::after {
+  background-color: rgba(3, 14, 29, 0.12) !important;
+  background-image:
+    repeating-linear-gradient(
+      106deg,
+      transparent 0 18px,
+      rgba(225, 241, 255, 0.30) 19px 20px,
+      transparent 21px 39px
+    ),
+    repeating-linear-gradient(
+      106deg,
+      transparent 0 31px,
+      rgba(205, 229, 255, 0.20) 32px 34px,
+      transparent 35px 62px
+    ) !important;
+  background-size: 44px 88px, 76px 132px !important;
+  background-position: 0 0, 24px -40px !important;
+  animation: fullScreenRain 0.82s linear infinite !important;
+  opacity: 0.60;
+  pointer-events: none;
+}
+
+.weather-app:has(.current-weather.weather-effect-thunder)::after {
+  animation:
+    fullScreenRain 0.58s linear infinite,
+    fullScreenStormFlash 8.5s linear infinite !important;
+  opacity: 0.76;
+}
+
+@keyframes fullScreenRain {
+  from {
+    background-position: 0 0, 24px -40px;
+  }
+  to {
+    background-position: -34px 180px, -12px 230px;
+  }
+}
+
+@keyframes fullScreenStormFlash {
+  0%, 72%, 75%, 100% {
+    filter: brightness(1);
+  }
+  73% {
+    filter: brightness(1.65);
+  }
+  74% {
+    filter: brightness(1.12);
+  }
+}
+
+/* Lapisan hujan pada kartu hanya ketika hujan/badai */
+.current-weather.weather-effect-rain .weather-animation,
+.current-weather.weather-effect-thunder .weather-animation {
+  background-image:
+    repeating-linear-gradient(
+      108deg,
+      transparent 0 15px,
+      rgba(235, 246, 255, 0.44) 16px 17px,
+      transparent 18px 36px
+    ),
+    repeating-linear-gradient(
+      108deg,
+      transparent 0 30px,
+      rgba(210, 232, 255, 0.26) 31px 33px,
+      transparent 34px 61px
+    );
+  background-size: 49px 95px, 84px 136px;
+  background-position: 0 -95px, 20px -145px;
+  background-repeat: repeat;
+  animation: photoCardRain 0.82s linear infinite;
+  opacity: 0.72;
+}
+
+.current-weather.weather-effect-thunder .weather-animation {
+  animation-duration: 0.58s;
+  opacity: 0.84;
+}
+
+@keyframes photoCardRain {
+  from {
+    background-position: 0 -95px, 20px -145px;
+  }
+  to {
+    background-position: -36px 115px, -16px 205px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weather-app:has(.current-weather.weather-effect-rain)::after,
+  .weather-app:has(.current-weather.weather-effect-thunder)::after,
+  .current-weather.weather-effect-rain .weather-animation,
+  .current-weather.weather-effect-thunder .weather-animation {
+    animation: none !important;
+  }
+}
+
+
+/* =========================================
+   WEATHERPRO - SUNRISE & SUNSET PHOTO MOTION
+   Cahaya matahari bergerak perlahan di foto latar
+========================================= */
+
+/* Gerakan kamera yang sangat halus pada foto background */
+.weather-app::before {
+  animation:
+    weatherBackgroundDrift 42s ease-in-out infinite alternate,
+    weatherPhotoPan 70s ease-in-out infinite alternate !important;
+  background-size: 108% 108%, 112% 112% !important;
+  will-change: transform, background-position;
+}
+
+@keyframes weatherPhotoPan {
+  0% {
+    background-position: center center, 48% 48%;
+  }
+  50% {
+    background-position: center center, 53% 51%;
+  }
+  100% {
+    background-position: center center, 47% 54%;
+  }
+}
+
+/* Cahaya keemasan bergerak melintasi foto seperti matahari terbit/terbenam */
+.weather-app::after {
+  background-color: rgba(3, 14, 29, 0.08);
+  background-image:
+    radial-gradient(
+      ellipse at 12% 82%,
+      rgba(255, 177, 94, 0.30) 0%,
+      rgba(255, 165, 92, 0.13) 19%,
+      transparent 43%
+    ),
+    radial-gradient(
+      ellipse at 88% 18%,
+      rgba(255, 218, 151, 0.20) 0%,
+      rgba(255, 204, 139, 0.08) 20%,
+      transparent 44%
+    );
+  background-size: 160% 160%, 150% 150%;
+  background-position: 0% 100%, 100% 0%;
+  background-repeat: no-repeat;
+  animation: sunriseSunsetLight 48s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes sunriseSunsetLight {
+  0% {
+    background-position: 0% 100%, 100% 0%;
+    opacity: 0.48;
+  }
+  48% {
+    background-position: 48% 60%, 52% 38%;
+    opacity: 0.78;
+  }
+  100% {
+    background-position: 100% 0%, 0% 100%;
+    opacity: 0.58;
+  }
+}
+
+/* Cahaya hangat tipis di kartu, tanpa menutupi foto */
+.current-weather.weather-photo-background::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      ellipse at 92% 12%,
+      rgba(255, 208, 139, 0.16),
+      transparent 48%
+    );
+  animation: cardSunGlow 22s ease-in-out infinite alternate;
+}
+
+@keyframes cardSunGlow {
+  from {
+    opacity: 0.30;
+    transform: translateX(-2%);
+  }
+  to {
+    opacity: 0.82;
+    transform: translateX(2%);
+  }
+}
+
+/* Kurangi gerakan bila perangkat meminta reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .weather-app::before,
+  .weather-app::after,
+  .current-weather.weather-photo-background::after {
+    animation: none !important;
+    will-change: auto !important;
+  }
+}
+
+
+/* =========================================
+   WEATHERPRO - NIGHT SKY EFFECT
+   Aktif hanya ketika current-weather memiliki class is-night
+========================================= */
+
+/* Langit malam: lapisan biru gelap transparan dengan bintang */
+.weather-app:has(.current-weather.is-night)::after {
+  background-color: rgba(3, 9, 27, 0.18) !important;
+  background-image:
+    radial-gradient(1.5px 1.5px at 8% 18%, rgba(255,255,255,.95) 98%, transparent),
+    radial-gradient(1px 1px at 18% 34%, rgba(220,235,255,.85) 98%, transparent),
+    radial-gradient(1.5px 1.5px at 31% 12%, rgba(255,255,255,.9) 98%, transparent),
+    radial-gradient(1px 1px at 43% 27%, rgba(220,235,255,.8) 98%, transparent),
+    radial-gradient(1.5px 1.5px at 57% 15%, rgba(255,255,255,.95) 98%, transparent),
+    radial-gradient(1px 1px at 69% 36%, rgba(220,235,255,.8) 98%, transparent),
+    radial-gradient(1.5px 1.5px at 82% 17%, rgba(255,255,255,.9) 98%, transparent),
+    radial-gradient(1px 1px at 93% 29%, rgba(220,235,255,.85) 98%, transparent),
+    linear-gradient(180deg, rgba(5,12,35,.12), rgba(4,10,28,.22)) !important;
+  background-size: 100% 100% !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  animation: nightSkyTwinkle 7s ease-in-out infinite alternate !important;
+  opacity: .78;
+  pointer-events: none;
+}
+
+@keyframes nightSkyTwinkle {
+  0% { opacity: .48; filter: brightness(.9); }
+  100% { opacity: .88; filter: brightness(1.18); }
+}
+
+/* Cahaya bulan lembut pada kartu malam */
+.current-weather.is-night .weather-animation {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 82% 20%, rgba(225,239,255,.13), transparent 18%),
+    radial-gradient(ellipse at 80% 8%, rgba(125,166,225,.10), transparent 42%);
+  opacity: .9;
+}
+
+/* Bulan sabit dekoratif */
+.current-weather.is-night .weather-animation::before {
+  content: "";
+  position: absolute;
+  top: 12%;
+  right: 13%;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fffef0 0%, #e4edff 48%, #b8c9e8 76%, rgba(184,201,232,.2) 100%);
+  box-shadow:
+    0 0 18px rgba(220,235,255,.42),
+    0 0 48px rgba(155,190,245,.24);
+  animation: moonGlow 6s ease-in-out infinite alternate;
+}
+
+/* Bayangan menutupi sebagian bulan sehingga tampak sabit */
+.current-weather.is-night .weather-animation::after {
+  content: "";
+  position: absolute;
+  top: 9%;
+  right: 10%;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(9,22,43,.72);
+  transform: translate(13px,-5px);
+  filter: blur(1px);
+}
+
+@keyframes moonGlow {
+  from { box-shadow: 0 0 14px rgba(220,235,255,.30), 0 0 32px rgba(155,190,245,.16); }
+  to { box-shadow: 0 0 24px rgba(220,235,255,.55), 0 0 58px rgba(155,190,245,.30); }
+}
+
+/* Malam tetap gelap alami; jangan tampilkan cahaya sunrise */
+.weather-app:has(.current-weather.is-night)::before {
+  filter: brightness(.78) saturate(.88);
+}
+
+.weather-app:has(.current-weather.is-night) .current-weather.is-night {
+  box-shadow:
+    0 18px 55px rgba(0,0,0,.30),
+    inset 0 1px 0 rgba(230,240,255,.20);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weather-app:has(.current-weather.is-night)::after,
+  .current-weather.is-night .weather-animation::before {
+    animation: none !important;
+  }
+}
+
+
+/* =========================================
+   NIGHT SKY OVERLAY - SEPARATE FROM WEATHER FX
+   Bintang dan bulan tidak mengganggu lapisan hujan/kabut
+========================================= */
+
+.current-weather {
+  isolation: isolate;
+}
+
+.current-weather .night-sky-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: .82;
+  background-image:
+    radial-gradient(1.5px 1.5px at 8% 18%, rgba(255,255,255,.95) 98%, transparent),
+    radial-gradient(1px 1px at 18% 34%, rgba(220,235,255,.85) 98%, transparent),
+    radial-gradient(1.5px 1.5px at 31% 12%, rgba(255,255,255,.9) 98%, transparent),
+    radial-gradient(1px 1px at 43% 27%, rgba(220,235,255,.8) 98%, transparent),
+    radial-gradient(1.5px 1.5px at 57% 15%, rgba(255,255,255,.95) 98%, transparent),
+    radial-gradient(1px 1px at 69% 36%, rgba(220,235,255,.8) 98%, transparent),
+    radial-gradient(1.5px 1.5px at 82% 17%, rgba(255,255,255,.9) 98%, transparent),
+    radial-gradient(1px 1px at 93% 29%, rgba(220,235,255,.85) 98%, transparent);
+  animation: nightSkyTwinkle 7s ease-in-out infinite alternate;
+}
+
+.current-weather .night-sky-overlay::before {
+  content: "";
+  position: absolute;
+  top: 12%;
+  right: 13%;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 35%, #fffef0 0%, #e4edff 48%, #b8c9e8 76%, rgba(184,201,232,.2) 100%);
+  box-shadow:
+    0 0 18px rgba(220,235,255,.42),
+    0 0 48px rgba(155,190,245,.24);
+  animation: moonGlow 6s ease-in-out infinite alternate;
+}
+
+.current-weather .night-sky-overlay::after {
+  content: "";
+  position: absolute;
+  top: calc(12% - 3px);
+  right: calc(13% - 13px);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(9,22,43,.82);
+  transform: translate(13px,-5px);
+  filter: blur(1px);
+}
+
+.current-weather.is-night .current-copy,
+.current-weather.is-night .weather-symbol {
+  position: relative;
+  z-index: 3;
+}
+
+.current-weather.is-night .weather-animation {
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .current-weather .night-sky-overlay,
+  .current-weather .night-sky-overlay::before {
+    animation: none !important;
+  }
+}
+
+
+/* =========================================
+   NIGHT MODE FIX - FOTO GELAP & BULAN SABIT
+   Menonaktifkan cahaya sunrise saat malam.
+========================================= */
+
+/* Latar seluruh aplikasi menjadi lebih gelap pada malam hari */
+.weather-app:has(.current-weather.is-night)::before {
+  filter: brightness(.43) saturate(.72) !important;
+}
+
+.weather-app:has(.current-weather.is-night)::after {
+  background: linear-gradient(
+    180deg,
+    rgba(3, 9, 25, .48),
+    rgba(3, 12, 31, .66)
+  ) !important;
+  background-image: none !important;
+  animation: none !important;
+  opacity: 1 !important;
+}
+
+/* Hapus cahaya keemasan dari kartu ketika malam */
+.current-weather.is-night.weather-photo-background::after {
+  background: linear-gradient(
+    110deg,
+    rgba(4, 12, 29, .28),
+    rgba(5, 14, 32, .12),
+    rgba(4, 12, 29, .20)
+  ) !important;
+  animation: none !important;
+}
+
+/* Satu bulan sabit yang rapi, bukan dua lingkaran terpisah */
+.current-weather.is-night .weather-animation::before,
+.current-weather.is-night .weather-animation::after {
+  content: none !important;
+  display: none !important;
+}
+
+.current-weather.is-night .night-sky-overlay {
+  opacity: .62;
+  background-color: rgba(3, 9, 25, .10);
+}
+
+.current-weather.is-night .night-sky-overlay::before {
+  top: 13%;
+  right: 13%;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow:
+    -12px 4px 0 0 #edf4ff,
+    -12px 4px 15px 2px rgba(220, 235, 255, .32),
+    -12px 4px 34px 5px rgba(155, 190, 245, .20);
+  animation: moonGlow 6s ease-in-out infinite alternate;
+}
+
+.current-weather.is-night .night-sky-overlay::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* Beri sedikit nuansa biru malam pada kartu tanpa menutup foto */
+.current-weather.is-night {
+  box-shadow:
+    0 18px 55px rgba(0, 0, 0, .42),
+    inset 0 1px 0 rgba(220, 235, 255, .16) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weather-app:has(.current-weather.is-night)::before,
+  .weather-app:has(.current-weather.is-night)::after,
+  .current-weather.is-night .night-sky-overlay::before {
+    animation: none !important;
+  }
+}
+
+
+/* Bentuk bulan sabit tipis dan alami */
+.current-weather.is-night .night-sky-overlay::before {
+  content: "☾" !important;
+  top: 7%;
+  right: 12%;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none !important;
+  box-shadow: 0 0 18px rgba(220, 235, 255, .38),
+              0 0 42px rgba(155, 190, 245, .20) !important;
+  color: #f0f5ff;
+  font-family: Arial, sans-serif;
+  font-size: 68px;
+  font-weight: 400;
+  line-height: 1;
+  animation: moonGlow 6s ease-in-out infinite alternate;
+}
+
+
+/* FINAL FIX: ikon bulan malam tanpa kotak/fallback font */
+.current-weather.is-night .night-sky-overlay::before {
+  content: "🌙" !important;
+  position: absolute !important;
+  top: 7% !important;
+  right: 12% !important;
+  width: auto !important;
+  height: auto !important;
+  display: block !important;
+  padding: 0 !important;
+  border: 0 !important;
+  outline: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: initial !important;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif !important;
+  font-size: 54px !important;
+  font-weight: 400 !important;
+  line-height: 1 !important;
+  filter: drop-shadow(0 0 14px rgba(220, 235, 255, .48)) !important;
+  animation: moonGlow 6s ease-in-out infinite alternate !important;
+}
+
+.current-weather.is-night .night-sky-overlay::after {
+  content: none !important;
+  display: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+
+/* =========================================
+   HERO WEATHER ICON - NATURAL CLOUD
+   Khusus ikon awan utama pada kondisi berawan
+========================================= */
+.current-weather .weather-symbol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.current-weather .weather-symbol .realistic-cloud {
+  display: block;
+  width: min(190px, 100%);
+  height: auto;
+  overflow: visible;
+  filter:
+    drop-shadow(0 10px 18px rgba(3, 12, 26, .28))
+    drop-shadow(0 0 16px rgba(215, 231, 250, .12));
+  animation: realisticCloudFloat 7s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.current-weather.is-night .weather-symbol .realistic-cloud {
+  filter:
+    brightness(.88)
+    drop-shadow(0 10px 20px rgba(0, 0, 0, .38))
+    drop-shadow(0 0 18px rgba(180, 207, 240, .14));
+}
+
+@keyframes realisticCloudFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -5px, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .current-weather .weather-symbol .realistic-cloud {
+    animation: none !important;
+  }
+}
+
+
+/* PENYEMPURNAAN AWAN: LEBIH LEMBUT DAN MENYATU DENGAN LANGIT */
+.current-weather .weather-symbol .realistic-cloud {
+  width: min(178px, 100%);
+  opacity: .88;
+  filter:
+    blur(.45px)
+    drop-shadow(0 8px 20px rgba(3, 12, 26, .30))
+    drop-shadow(0 0 24px rgba(215, 231, 250, .16));
+  mix-blend-mode: screen;
+  animation: realisticCloudFloat 9s ease-in-out infinite;
+}
+
+.current-weather.is-night .weather-symbol .realistic-cloud {
+  opacity: .72;
+  filter:
+    brightness(.78)
+    saturate(.72)
+    blur(.65px)
+    drop-shadow(0 9px 22px rgba(0, 0, 0, .42))
+    drop-shadow(0 0 20px rgba(180, 207, 240, .12));
+  mix-blend-mode: screen;
+}
+
+.current-weather.is-night .weather-symbol {
+  opacity: .94;
+}
+
+
+/* =========================================
+   AMBIENT CLOUDS - AWAN TIPIS BERGERAK
+   Lapisan dekoratif halus di atas foto latar,
+   tidak menggantikan ikon cuaca atau data aktual.
+========================================= */
+.page-content {
+  position: relative;
+  isolation: isolate;
+}
+
+.page-content > .ambient-cloud-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: .48;
+  contain: paint;
+}
+
+.page-content > .ambient-cloud-layer::before,
+.page-content > .ambient-cloud-layer::after {
+  content: "";
+  position: absolute;
+  width: 78vw;
+  height: 34vh;
+  min-height: 210px;
+  left: -18vw;
+  top: 22%;
+  border-radius: 50%;
+  filter: blur(34px);
+  transform: translate3d(-8%, 0, 0);
+  background:
+    radial-gradient(ellipse at 28% 52%, rgba(218, 231, 245, .16) 0%, rgba(218, 231, 245, .08) 28%, transparent 66%),
+    radial-gradient(ellipse at 58% 42%, rgba(229, 237, 247, .13) 0%, rgba(229, 237, 247, .06) 34%, transparent 70%),
+    radial-gradient(ellipse at 78% 60%, rgba(202, 219, 239, .10) 0%, transparent 62%);
+  animation: ambientCloudDrift 78s ease-in-out infinite alternate;
+}
+
+.page-content > .ambient-cloud-layer::after {
+  width: 68vw;
+  height: 29vh;
+  left: 38vw;
+  top: 36%;
+  opacity: .62;
+  filter: blur(42px);
+  transform: translate3d(7%, 0, 0);
+  animation: ambientCloudDriftBack 96s ease-in-out infinite alternate;
+}
+
+.ambient-cloud-night {
+  opacity: .34 !important;
+}
+
+.ambient-cloud-night::before {
+  background:
+    radial-gradient(ellipse at 28% 52%, rgba(155, 178, 211, .13) 0%, rgba(155, 178, 211, .055) 30%, transparent 68%),
+    radial-gradient(ellipse at 58% 42%, rgba(177, 193, 218, .10) 0%, transparent 68%) !important;
+}
+
+.ambient-cloud-night::after {
+  background:
+    radial-gradient(ellipse at 40% 50%, rgba(133, 159, 195, .10) 0%, transparent 68%),
+    radial-gradient(ellipse at 72% 45%, rgba(177, 193, 218, .07) 0%, transparent 70%) !important;
+}
+
+.ambient-cloud-day {
+  opacity: .40 !important;
+}
+
+/* Konten tetap di atas lapisan awan */
+.page-content > .location-heading,
+.page-content > .current-weather,
+.page-content > section:not(.location-heading):not(.current-weather),
+.page-content > .updated-note {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes ambientCloudDrift {
+  0% { transform: translate3d(-10%, 1%, 0) scale(1); }
+  50% { transform: translate3d(3%, -2%, 0) scale(1.06); }
+  100% { transform: translate3d(15%, 1%, 0) scale(1.02); }
+}
+
+@keyframes ambientCloudDriftBack {
+  0% { transform: translate3d(8%, -1%, 0) scale(1.04); }
+  100% { transform: translate3d(-13%, 2%, 0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-content > .ambient-cloud-layer::before,
+  .page-content > .ambient-cloud-layer::after {
+    animation: none !important;
+  }
+}
+
+
+/* FIX GERAK AWAN: tingkatkan visibilitas dan kecepatan gerak */
+.page-content > .ambient-cloud-layer {
+  position: fixed !important;
+  z-index: 2 !important;
+  opacity: .72 !important;
+  mix-blend-mode: screen;
+}
+
+.page-content > .ambient-cloud-layer::before {
+  width: 92vw;
+  height: 38vh;
+  left: -28vw;
+  top: 18%;
+  filter: blur(25px);
+  opacity: .78;
+  background:
+    radial-gradient(ellipse at 22% 55%, rgba(205, 222, 244, .24) 0%, rgba(205, 222, 244, .12) 25%, transparent 62%),
+    radial-gradient(ellipse at 48% 42%, rgba(226, 236, 249, .22) 0%, rgba(226, 236, 249, .10) 30%, transparent 66%),
+    radial-gradient(ellipse at 76% 58%, rgba(190, 211, 239, .18) 0%, transparent 62%) !important;
+  animation: visibleCloudDrift 24s linear infinite alternate !important;
+}
+
+.page-content > .ambient-cloud-layer::after {
+  width: 82vw;
+  height: 34vh;
+  left: 32vw;
+  top: 34%;
+  filter: blur(30px);
+  opacity: .68;
+  background:
+    radial-gradient(ellipse at 28% 50%, rgba(204, 220, 242, .19) 0%, transparent 64%),
+    radial-gradient(ellipse at 62% 48%, rgba(229, 237, 248, .17) 0%, transparent 66%) !important;
+  animation: visibleCloudDriftBack 31s linear infinite alternate !important;
+}
+
+.page-content > .ambient-cloud-layer.ambient-cloud-night {
+  opacity: .58 !important;
+}
+
+.page-content > .ambient-cloud-layer.ambient-cloud-night::before,
+.page-content > .ambient-cloud-layer.ambient-cloud-night::after {
+  filter: blur(28px) brightness(.78) !important;
+}
+
+.page-content > .location-heading,
+.page-content > .current-weather,
+.page-content > section:not(.location-heading):not(.current-weather),
+.page-content > .updated-note {
+  z-index: 3 !important;
+}
+
+@keyframes visibleCloudDrift {
+  from { transform: translate3d(-22vw, 0, 0) scale(1); }
+  to { transform: translate3d(28vw, -2vh, 0) scale(1.08); }
+}
+
+@keyframes visibleCloudDriftBack {
+  from { transform: translate3d(20vw, 1vh, 0) scale(1.04); }
+  to { transform: translate3d(-24vw, -1vh, 0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-content > .ambient-cloud-layer::before,
+  .page-content > .ambient-cloud-layer::after {
+    animation: none !important;
+  }
+}
+
+
+/* FINAL CLOUD VISIBILITY FIX
+   Awan dekoratif harus terlihat bergerak di atas foto,
+   tetapi tetap berada di belakang teks dan kartu cuaca. */
+.page-content > .ambient-cloud-layer {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2 !important;
+  display: block !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+  opacity: 1 !important;
+  mix-blend-mode: screen !important;
+}
+
+.page-content > .ambient-cloud-layer::before,
+.page-content > .ambient-cloud-layer::after {
+  content: "" !important;
+  position: absolute !important;
+  display: block !important;
+  border-radius: 50% !important;
+  pointer-events: none !important;
+  will-change: transform !important;
+}
+
+.page-content > .ambient-cloud-layer::before {
+  width: 105vw !important;
+  height: 42vh !important;
+  min-height: 260px !important;
+  left: -48vw !important;
+  top: 19% !important;
+  filter: blur(22px) !important;
+  opacity: .92 !important;
+  background:
+    radial-gradient(ellipse at 18% 54%, rgba(211, 226, 246, .30) 0%, rgba(211, 226, 246, .16) 22%, transparent 58%),
+    radial-gradient(ellipse at 43% 43%, rgba(231, 239, 250, .27) 0%, rgba(231, 239, 250, .13) 27%, transparent 62%),
+    radial-gradient(ellipse at 69% 58%, rgba(193, 215, 242, .23) 0%, rgba(193, 215, 242, .10) 25%, transparent 60%) !important;
+  animation: cloudTravelAcross 18s linear infinite alternate !important;
+}
+
+.page-content > .ambient-cloud-layer::after {
+  width: 92vw !important;
+  height: 36vh !important;
+  min-height: 230px !important;
+  left: 18vw !important;
+  top: 34% !important;
+  filter: blur(28px) !important;
+  opacity: .76 !important;
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(206, 222, 244, .24) 0%, transparent 60%),
+    radial-gradient(ellipse at 52% 45%, rgba(231, 239, 250, .22) 0%, transparent 62%),
+    radial-gradient(ellipse at 78% 55%, rgba(186, 209, 238, .18) 0%, transparent 60%) !important;
+  animation: cloudTravelBack 25s ease-in-out infinite alternate !important;
+}
+
+.page-content > .ambient-cloud-layer.ambient-cloud-night::before {
+  opacity: .68 !important;
+  filter: blur(25px) brightness(.72) !important;
+}
+
+.page-content > .ambient-cloud-layer.ambient-cloud-night::after {
+  opacity: .52 !important;
+  filter: blur(30px) brightness(.68) !important;
+}
+
+.page-content > .location-heading,
+.page-content > .current-weather,
+.page-content > section:not(.location-heading):not(.current-weather),
+.page-content > .updated-note {
+  position: relative !important;
+  z-index: 3 !important;
+}
+
+@keyframes cloudTravelAcross {
+  0% { transform: translate3d(-12vw, 0, 0) scale(1); }
+  100% { transform: translate3d(62vw, -2vh, 0) scale(1.12); }
+}
+
+@keyframes cloudTravelBack {
+  0% { transform: translate3d(25vw, 1vh, 0) scale(1.08); }
+  100% { transform: translate3d(-42vw, -1vh, 0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-content > .ambient-cloud-layer::before,
+  .page-content > .ambient-cloud-layer::after {
+    animation: none !important;
+  }
+}
+
+
+/* ROLLBACK: hapus lapisan awan dekoratif yang terlihat artifisial.
+   Pertahankan foto background asli dan efek cuaca sesuai kode aktual. */
+.page-content > .ambient-cloud-layer,
+.ambient-cloud-layer {
+  display: none !important;
+  animation: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+
+/* =========================================
+   TEMPERED GLASS WEATHER CARD
+   Foto layar penuh tetap di belakang; kartu hanya lapisan kaca.
+========================================= */
+
+.weather-app .current-weather.weather-effect.weather-photo-background {
+  background-color: rgba(13, 29, 49, 0.16) !important;
+  /* Penting: jangan pasang foto pada kartu cuaca.
+     Foto berasal dari .weather-app::before di belakang seluruh halaman. */
+  background-image:
+    linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0.19) 0%,
+      rgba(255, 255, 255, 0.07) 24%,
+      rgba(12, 29, 50, 0.10) 58%,
+      rgba(8, 22, 40, 0.17) 100%
+    ) !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  border: 1px solid rgba(255, 255, 255, 0.42) !important;
+  box-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.10) !important;
+  -webkit-backdrop-filter: blur(7px) saturate(135%) !important;
+  backdrop-filter: blur(7px) saturate(135%) !important;
+  overflow: hidden;
+}
+
+/* Pantulan tipis pada permukaan tempered glass. */
+.weather-app .current-weather.weather-photo-background::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.06) 20%,
+    transparent 48%,
+    rgba(255, 255, 255, 0.035) 78%,
+    rgba(255, 255, 255, 0.10) 100%
+  );
+  opacity: 0.65 !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+  z-index: 1;
+}
+
+/* Konten tetap berada di atas lapisan kaca. */
+.weather-app .current-weather .current-copy,
+.weather-app .current-weather .weather-symbol {
+  position: relative;
+  z-index: 3;
+}
+
+.weather-app .current-weather .night-sky-overlay,
+.weather-app .current-weather .weather-animation {
+  z-index: 2;
+}
+
+.weather-app .current-weather.is-night .night-sky-overlay {
+  opacity: 0.30 !important;
+}
+
+@media (max-width: 700px) {
+  .weather-app .current-weather.weather-effect.weather-photo-background {
+    background-position: center !important;
+  }
+}
+
+/* FINAL FIX: kaca cuaca lebih bening agar foto halaman terlihat jelas */
+.weather-app .page-content > .current-weather.weather-photo-background {
+  background-color: rgba(9, 22, 38, 0.07) !important;
+  background-image: linear-gradient(
+    120deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.035) 35%,
+    rgba(8, 20, 36, 0.055) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(2px) saturate(125%) !important;
+  backdrop-filter: blur(2px) saturate(125%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.48) !important;
+}
+
+.weather-app .page-content > .current-weather.weather-photo-background::after {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.15),
+    rgba(255, 255, 255, 0.025) 38%,
+    transparent 68%,
+    rgba(255, 255, 255, 0.07)
+  ) !important;
+  opacity: 0.42 !important;
+}
+
+.weather-app .page-content > .current-weather.is-night .night-sky-overlay {
+  opacity: 0.10 !important;
+}
+
+.weather-app .page-content > .current-weather .weather-animation {
+  opacity: 0.18 !important;
+}
+
+
+
+/* =========================================
+   MOON FOLLOWS ACTUAL WEATHER CONDITION
+   Clear: visible | Cloudy: partly covered
+   Rain/storm/snow/fog: moon and stars hidden in HomePage JSX
+========================================= */
+
+.weather-app .page-content > .current-weather.is-night .night-sky-overlay.night-sky-clear {
+  opacity: .38 !important;
+}
+
+.weather-app .page-content > .current-weather.is-night .night-sky-overlay.night-sky-clear::before {
+  filter: drop-shadow(0 0 14px rgba(220, 235, 255, .52)) !important;
+}
+
+.weather-app .page-content > .current-weather.is-night .night-sky-overlay.night-sky-cloudy {
+  opacity: .24 !important;
+}
+
+.weather-app .page-content > .current-weather.is-night .night-sky-overlay.night-sky-cloudy::before {
+  opacity: .72 !important;
+  filter: drop-shadow(0 0 10px rgba(220, 235, 255, .32)) brightness(.82) !important;
+}
+
+/* Awan kecil melewati bulan saat langit berawan */
+.weather-app .current-weather .night-cloud-cover {
+  position: absolute;
+  z-index: 5;
+  top: 8%;
+  right: calc(13% - 27px);
+  width: 94px;
+  height: 48px;
+  pointer-events: none;
+  opacity: .94;
+  background:
+    radial-gradient(ellipse at 27% 66%, rgba(139, 158, 180, .95) 0 24%, transparent 27%),
+    radial-gradient(ellipse at 48% 43%, rgba(205, 217, 231, .98) 0 31%, transparent 34%),
+    radial-gradient(ellipse at 72% 61%, rgba(166, 184, 203, .96) 0 28%, transparent 31%),
+    linear-gradient(180deg, rgba(218, 229, 241, .78), rgba(103, 125, 148, .90));
+  border-radius: 50%;
+  filter: blur(2px) drop-shadow(0 5px 8px rgba(3, 12, 26, .28));
+  animation: night-cloud-drift 9s ease-in-out infinite;
+}
+
+@keyframes night-cloud-drift {
+  0%, 100% {
+    transform: translateX(-3px);
+    opacity: .82;
+  }
+  50% {
+    transform: translateX(4px);
+    opacity: .98;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weather-app .current-weather .night-cloud-cover {
+    animation: none !important;
+  }
+}
+
+
+
+/* ==========================================================
+   FIX FINAL: HUJAN TERLIHAT DI ATAS FOTO LATAR SAAT MALAM
+   Mengatasi aturan night-mode yang sebelumnya menyembunyikan
+   pseudo-layer hujan dan menurunkan opacity weather-animation.
+   ========================================================== */
+
+/* Hujan di seluruh foto latar halaman, hanya saat gerimis/hujan/badai.
+   Lapisan ini berada di atas foto latar tetapi di belakang konten UI. */
+.weather-app:has(.current-weather.weather-effect-rain.is-night)::after,
+.weather-app:has(.current-weather.weather-effect-thunder.is-night)::after {
+  visibility: visible !important;
+  opacity: .58 !important;
+  background-color: rgba(3, 12, 27, .18) !important;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(5, 14, 31, .12),
+      rgba(5, 14, 31, .22)
+    ),
+    repeating-linear-gradient(
+      108deg,
+      transparent 0 18px,
+      rgba(225, 242, 255, .42) 19px 20px,
+      transparent 21px 41px
+    ),
+    repeating-linear-gradient(
+      108deg,
+      transparent 0 32px,
+      rgba(197, 225, 255, .27) 33px 35px,
+      transparent 36px 66px
+    ) !important;
+  background-size:
+    100% 100%,
+    48px 94px,
+    82px 138px !important;
+  background-position:
+    center,
+    0 -90px,
+    23px -145px !important;
+  background-repeat: no-repeat, repeat, repeat !important;
+  animation: weather-photo-rain 0.86s linear infinite !important;
+  pointer-events: none !important;
+}
+
+.weather-app:has(.current-weather.weather-effect-thunder.is-night)::after {
+  opacity: .72 !important;
+  animation:
+    weather-photo-rain .58s linear infinite,
+    weather-photo-lightning 8.5s linear infinite !important;
+}
+
+@keyframes weather-photo-rain {
+  from {
+    background-position: center, 0 -90px, 23px -145px;
+  }
+  to {
+    background-position: center, -34px 150px, -13px 215px;
+  }
+}
+
+@keyframes weather-photo-lightning {
+  0%, 72%, 75%, 100% {
+    filter: brightness(1);
+  }
+  73% {
+    filter: brightness(1.45);
+  }
+  74% {
+    filter: brightness(1.08);
+  }
+}
+
+/* Hujan terlihat di permukaan foto dalam kartu tempered glass.
+   Gunakan background pada elemen utama, bukan pseudo-element,
+   karena pseudo-element lama dinonaktifkan oleh aturan night-mode. */
+.weather-app .current-weather.weather-effect-rain .weather-animation,
+.weather-app .current-weather.weather-effect-thunder .weather-animation {
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 2 !important;
+  opacity: .66 !important;
+  visibility: visible !important;
+  background-color: transparent !important;
+  background-image:
+    repeating-linear-gradient(
+      108deg,
+      transparent 0 15px,
+      rgba(236, 247, 255, .48) 16px 17px,
+      transparent 18px 37px
+    ),
+    repeating-linear-gradient(
+      108deg,
+      transparent 0 29px,
+      rgba(204, 229, 255, .31) 30px 32px,
+      transparent 33px 59px
+    ) !important;
+  background-size: 51px 92px, 86px 132px !important;
+  background-position: 0 -95px, 22px -140px !important;
+  background-repeat: repeat !important;
+  animation: weather-card-rain .82s linear infinite !important;
+  pointer-events: none !important;
+}
+
+.weather-app .current-weather.weather-effect-thunder .weather-animation {
+  opacity: .78 !important;
+  animation:
+    weather-card-rain .58s linear infinite,
+    weather-card-lightning 8.5s linear infinite !important;
+}
+
+@keyframes weather-card-rain {
+  from {
+    background-position: 0 -95px, 22px -140px;
+  }
+  to {
+    background-position: -35px 125px, -14px 205px;
+  }
+}
+
+@keyframes weather-card-lightning {
+  0%, 72%, 75%, 100% {
+    filter: brightness(1);
+  }
+  73% {
+    filter: brightness(1.35);
+  }
+  74% {
+    filter: brightness(1.05);
+  }
+}
+
+/* Teks dan ikon cuaca tetap di atas lapisan hujan. */
+.weather-app .current-weather.weather-effect .current-copy,
+.weather-app .current-weather.weather-effect .weather-symbol {
+  position: relative !important;
+  z-index: 3 !important;
+}
+
+/* Jangan tampilkan lapisan hujan saat reduced motion aktif. */
+@media (prefers-reduced-motion: reduce) {
+  .weather-app:has(.current-weather.weather-effect-rain)::after,
+  .weather-app:has(.current-weather.weather-effect-thunder)::after,
+  .weather-app .current-weather.weather-effect-rain .weather-animation,
+  .weather-app .current-weather.weather-effect-thunder .weather-animation {
+    animation: none !important;
+  }
+}
+
+
+
+/* ==========================================================
+   DYNAMIC WEATHER SCENE — EFEK BERGERAK MENGIKUTI API
+   Lapisan halaman berada di atas foto dan di belakang UI.
+========================================================== */
+
+.weather-app > .weather-scene-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+}
+
+.weather-app > .sidebar {
+  position: sticky;
+  z-index: 3;
+}
+
+.weather-app > .main-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* HUJAN / GERIMIS DI ATAS FOTO LATAR */
+.weather-app > .weather-scene-rain::before,
+.weather-app > .weather-scene-rain::after,
+.weather-app > .weather-scene-thunder::before,
+.weather-app > .weather-scene-thunder::after {
+  content: "";
+  position: absolute;
+  inset: -35% -20%;
+  pointer-events: none;
+  background-repeat: repeat;
+}
+
+.weather-app > .weather-scene-rain::before,
+.weather-app > .weather-scene-thunder::before {
+  opacity: .62;
+  background-image: repeating-linear-gradient(
+    108deg,
+    transparent 0 18px,
+    rgba(232, 246, 255, .66) 19px 20px,
+    transparent 21px 42px
+  );
+  background-size: 46px 90px;
+  animation: scene-rain-fast .72s linear infinite;
+}
+
+.weather-app > .weather-scene-rain::after,
+.weather-app > .weather-scene-thunder::after {
+  opacity: .38;
+  background-image: repeating-linear-gradient(
+    108deg,
+    transparent 0 28px,
+    rgba(195, 225, 250, .62) 29px 31px,
+    transparent 32px 61px
+  );
+  background-size: 78px 128px;
+  animation: scene-rain-slow 1.08s linear infinite;
+}
+
+@keyframes scene-rain-fast {
+  from { transform: translate3d(0, -18%, 0); }
+  to { transform: translate3d(-38px, 34%, 0); }
+}
+
+@keyframes scene-rain-slow {
+  from { transform: translate3d(0, -20%, 0); }
+  to { transform: translate3d(-24px, 30%, 0); }
+}
+
+/* BADAI: hujan lebih rapat dan kilat sesekali */
+.weather-app > .weather-scene-thunder::after {
+  animation:
+    scene-rain-slow .72s linear infinite,
+    scene-lightning 8s linear infinite;
+}
+
+@keyframes scene-lightning {
+  0%, 72%, 75%, 100% { opacity: .32; filter: brightness(1); }
+  73% { opacity: .78; filter: brightness(1.8); }
+  74% { opacity: .42; filter: brightness(1.12); }
+}
+
+/* SALJU */
+.weather-app > .weather-scene-snow::before {
+  content: "";
+  position: absolute;
+  inset: -20% 0;
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,.94) 1.5px, transparent 2.7px),
+    radial-gradient(circle, rgba(230,244,255,.80) 2px, transparent 3.3px),
+    radial-gradient(circle, rgba(255,255,255,.68) 1px, transparent 2px);
+  background-size: 82px 110px, 137px 164px, 57px 76px;
+  background-position: 0 -100px, 35px -150px, 17px -80px;
+  animation: scene-snow-fall 12s linear infinite;
+}
+
+@keyframes scene-snow-fall {
+  to { background-position: 45px 520px, 92px 610px, -25px 430px; }
+}
+
+/* KABUT */
+.weather-app > .weather-scene-fog::before,
+.weather-app > .weather-scene-fog::after {
+  content: "";
+  position: absolute;
+  width: 90vw;
+  height: 34vh;
+  min-height: 180px;
+  border-radius: 50%;
+  filter: blur(38px);
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse,
+    rgba(226,237,248,.20) 0%,
+    rgba(210,225,240,.11) 42%,
+    transparent 72%
+  );
+}
+
+.weather-app > .weather-scene-fog::before {
+  left: -24vw;
+  top: 30%;
+  animation: scene-fog-left 28s ease-in-out infinite alternate;
+}
+
+.weather-app > .weather-scene-fog::after {
+  right: -28vw;
+  top: 53%;
+  opacity: .72;
+  animation: scene-fog-right 34s ease-in-out infinite alternate;
+}
+
+@keyframes scene-fog-left {
+  from { transform: translateX(-5vw); }
+  to { transform: translateX(28vw); }
+}
+
+@keyframes scene-fog-right {
+  from { transform: translateX(8vw); }
+  to { transform: translateX(-24vw); }
+}
+
+/* BERAWAN: awan tipis melintas di latar */
+.weather-app > .weather-scene-cloudy::before,
+.weather-app > .weather-scene-cloudy::after {
+  content: "";
+  position: absolute;
+  width: 78vw;
+  height: 30vh;
+  min-height: 170px;
+  border-radius: 50%;
+  filter: blur(48px);
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 35% 50%, rgba(218,232,247,.15), transparent 65%),
+    radial-gradient(ellipse at 68% 45%, rgba(230,240,250,.11), transparent 63%);
+}
+
+.weather-app > .weather-scene-cloudy::before {
+  top: 16%;
+  left: -22vw;
+  animation: scene-cloud-drift 42s ease-in-out infinite alternate;
+}
+
+.weather-app > .weather-scene-cloudy::after {
+  top: 46%;
+  right: -25vw;
+  opacity: .68;
+  animation: scene-cloud-drift-reverse 52s ease-in-out infinite alternate;
+}
+
+@keyframes scene-cloud-drift {
+  from { transform: translate3d(-3vw, 0, 0) scale(.96); }
+  to { transform: translate3d(22vw, 2vh, 0) scale(1.08); }
+}
+
+@keyframes scene-cloud-drift-reverse {
+  from { transform: translate3d(5vw, 1vh, 0) scale(1.04); }
+  to { transform: translate3d(-18vw, -1vh, 0) scale(.98); }
+}
+
+/* CERAH: cahaya lembut saja, tanpa hujan */
+.weather-app > .weather-scene-clear::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 78% 18%,
+    rgba(255,219,145,.14),
+    transparent 38%
+  );
+  animation: scene-clear-glow 8s ease-in-out infinite alternate;
+}
+
+@keyframes scene-clear-glow {
+  from { opacity: .38; transform: scale(.98); }
+  to { opacity: .95; transform: scale(1.04); }
+}
+
+/* EFEK DI DALAM KARTU TEMPERED GLASS */
+.weather-app .current-weather.weather-effect .weather-animation {
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 2 !important;
+  overflow: hidden !important;
+  border-radius: inherit !important;
+  pointer-events: none !important;
+  opacity: .42 !important;
+}
+
+/* Hujan pada kartu — override opacity .18 dari aturan CSS lama */
+.weather-app .current-weather.weather-effect-rain .weather-animation,
+.weather-app .current-weather.weather-effect-thunder .weather-animation {
+  opacity: .72 !important;
+  background: none !important;
+}
+
+.weather-app .current-weather.weather-effect-rain .weather-animation::before,
+.weather-app .current-weather.weather-effect-thunder .weather-animation::before {
+  content: "";
+  position: absolute;
+  inset: -45% -25%;
+  opacity: .80;
+  background-image: repeating-linear-gradient(
+    108deg,
+    transparent 0 17px,
+    rgba(239,249,255,.72) 18px 19px,
+    transparent 20px 39px
+  );
+  background-size: 48px 90px;
+  animation: card-rain-fast .72s linear infinite;
+}
+
+.weather-app .current-weather.weather-effect-rain .weather-animation::after,
+.weather-app .current-weather.weather-effect-thunder .weather-animation::after {
+  content: "";
+  position: absolute;
+  inset: -45% -25%;
+  opacity: .46;
+  background-image: repeating-linear-gradient(
+    108deg,
+    transparent 0 27px,
+    rgba(204,231,255,.65) 28px 30px,
+    transparent 31px 58px
+  );
+  background-size: 77px 128px;
+  animation: card-rain-slow 1.1s linear infinite;
+}
+
+@keyframes card-rain-fast {
+  from { transform: translate3d(0, -18%, 0); }
+  to { transform: translate3d(-34px, 38%, 0); }
+}
+
+@keyframes card-rain-slow {
+  from { transform: translate3d(0, -20%, 0); }
+  to { transform: translate3d(-24px, 34%, 0); }
+}
+
+/* Salju dan kabut pada kartu */
+.weather-app .current-weather.weather-effect-snow .weather-animation {
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,.92) 1.5px, transparent 2.6px),
+    radial-gradient(circle, rgba(255,255,255,.72) 2px, transparent 3.2px);
+  background-size: 80px 105px, 130px 150px;
+  animation: scene-snow-fall 10s linear infinite !important;
+}
+
+.weather-app .current-weather.weather-effect-fog .weather-animation::before,
+.weather-app .current-weather.weather-effect-fog .weather-animation::after {
+  content: "";
+  position: absolute;
+  width: 150%;
+  height: 65%;
+  left: -25%;
+  border-radius: 50%;
+  filter: blur(22px);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(235,245,255,.20),
+    rgba(245,249,255,.30),
+    transparent
+  );
+}
+
+.weather-app .current-weather.weather-effect-fog .weather-animation::before {
+  top: 20%;
+  animation: scene-fog-left 18s ease-in-out infinite alternate;
+}
+
+.weather-app .current-weather.weather-effect-fog .weather-animation::after {
+  top: 53%;
+  opacity: .65;
+  animation: scene-fog-right 23s ease-in-out infinite alternate;
+}
+
+/* Kilat sesekali hanya saat thunderstorm */
+.weather-app .current-weather.weather-effect-thunder .weather-animation {
+  animation: card-lightning 8s linear infinite !important;
+}
+
+@keyframes card-lightning {
+  0%, 72%, 75%, 100% { background-color: transparent; }
+  73% { background-color: rgba(228,241,255,.28); }
+  74% { background-color: rgba(228,241,255,.06); }
+}
+
+/* Konten cuaca tetap di atas lapisan animasi */
+.weather-app .current-weather .current-copy,
+.weather-app .current-weather .weather-symbol {
+  position: relative !important;
+  z-index: 4 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weather-app > .weather-scene-overlay,
+  .weather-app > .weather-scene-overlay::before,
+  .weather-app > .weather-scene-overlay::after,
+  .weather-app .current-weather .weather-animation,
+  .weather-app .current-weather .weather-animation::before,
+  .weather-app .current-weather .weather-animation::after {
+    animation: none !important;
+  }
+}
+
+
+
+/* ==========================================================
+   WEATHER INTENSITY TUNING
+   Drizzle = ringan; rain = sedang; thunder = deras.
+   Menghindari dua lapisan hujan tebal yang saling menumpuk.
+========================================================== */
+
+/* Hujan sedang di foto latar: garis lebih tipis dan jarang. */
+.weather-app > .weather-scene-rain::before {
+  opacity: .28 !important;
+  background-image: repeating-linear-gradient(
+    108deg,
+    transparent 0 32px,
+    rgba(224, 243, 255, .40) 33px 34px,
+    transparent 35px 70px
+  ) !important;
+  background-size: 76px 125px !important;
+  animation-duration: 1.15s !important;
+}
+
+.weather-app > .weather-scene-rain::after {
+  opacity: .14 !important;
+  background-image: repeating-linear-gradient(
+    108deg,
+    transparent 0 45px,
+    rgba(197, 225, 250, .34) 46px 47px,
+    transparent 48px 96px
+  ) !important;
+  background-size: 110px 160px !important;
+  animation-duration: 1.55s !important;
+}
+
+/* Gerimis: hanya sedikit garis halus di latar seluruh halaman. */
+.weather-app > .weather-scene-drizzle::before,
+.weather-app > .weather-scene-drizzle::after {
+  content: "";
+  position: absolute;
+  inset: -24% -12%;
+  pointer-events: none;
+  background-repeat: repeat;
+}
+
+.weather-app > .weather-scene-drizzle::before {
+  opacity: .13;
+  background-image: repeating-linear-gradient(
+    108deg,
+    transparent 0 49px,
+    rgba(224, 243, 255, .34) 50px 51px,
+    transparent 52px 105px
+  );
+  background-size: 112px 170px;
+  animation: scene-drizzle-fall 1.9s linear infinite;
+}
+
+.weather-app > .weather-scene-drizzle::after {
+  opacity: .07;
+  background-image: repeating-linear-gradient(
+    108deg,
+    transparent 0 66px,
+    rgba(205, 230, 250, .30) 67px 68px,
+    transparent 69px 138px
+  );
+  background-size: 145px 205px;
+  animation: scene-drizzle-fall 2.5s linear infinite;
+}
+
+@keyframes scene-drizzle-fall {
+  from { transform: translate3d(0, -18%, 0); }
+  to { transform: translate3d(-18px, 27%, 0); }
+}
+
+/* Hujan deras saat thunderstorm: jelas, tetapi tetap tidak menutupi UI. */
+.weather-app > .weather-scene-thunder::before {
+  opacity: .42 !important;
+  background-size: 57px 105px !important;
+}
+
+.weather-app > .weather-scene-thunder::after {
+  opacity: .24 !important;
+  background-size: 91px 145px !important;
+}
+
+/* Di dalam tempered glass: gerimis jauh lebih lembut. */
+.weather-app .current-weather.weather-effect-drizzle .weather-animation {
+  opacity: .34 !important;
+  background: none !important;
+}
+
+.weather-app .current-weather.weather-effect-drizzle .weather-animation::before {
+  content: "";
+  position: absolute;
+  inset: -25% -18%;
+  opacity: .45;
+  background-image: repeating-linear-gradient(
+    108deg,
+    transparent 0 47px,
+    rgba(235, 247, 255, .48) 48px 49px,
+    transparent 50px 102px
+  );
+  background-size: 108px 160px;
+  animation: card-drizzle-fall 1.9s linear infinite;
+}
+
+.weather-app .current-weather.weather-effect-drizzle .weather-animation::after {
+  content: "";
+  position: absolute;
+  inset: -25% -18%;
+  opacity: .25;
+  background-image: repeating-linear-gradient(
+    108deg,
+    transparent 0 68px,
+    rgba(205, 231, 255, .36) 69px 70px,
+    transparent 71px 140px
+  );
+  background-size: 148px 205px;
+  animation: card-drizzle-fall 2.4s linear infinite;
+}
+
+@keyframes card-drizzle-fall {
+  from { transform: translate3d(0, -16%, 0); }
+  to { transform: translate3d(-16px, 24%, 0); }
+}
+
+/* Hujan biasa di kartu: sedang, bukan seperti badai. */
+.weather-app .current-weather.weather-effect-rain .weather-animation {
+  opacity: .44 !important;
+}
+
+.weather-app .current-weather.weather-effect-rain .weather-animation::before {
+  opacity: .56 !important;
+  background-size: 68px 112px !important;
+  animation-duration: 1.15s !important;
+}
+
+.weather-app .current-weather.weather-effect-rain .weather-animation::after {
+  opacity: .28 !important;
+  background-size: 100px 150px !important;
+  animation-duration: 1.5s !important;
+}
+
+/* Badai tetap lebih kuat daripada hujan biasa. */
+.weather-app .current-weather.weather-effect-thunder .weather-animation {
+  opacity: .62 !important;
+}
+
+/* Jaga agar hujan tidak menutupi sidebar, header, tulisan, atau tombol. */
+.weather-app > .weather-scene-overlay {
+  z-index: 0 !important;
+}
+
+.weather-app > .sidebar,
+.weather-app > .main-content {
+  position: relative;
+  z-index: 1;
+}
+
+.weather-app .current-weather .weather-animation {
+  z-index: 2 !important;
+}
+
+.weather-app .current-weather .current-copy,
+.weather-app .current-weather .weather-symbol {
+  z-index: 4 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weather-app > .weather-scene-overlay::before,
+  .weather-app > .weather-scene-overlay::after,
+  .weather-app .current-weather .weather-animation::before,
+  .weather-app .current-weather .weather-animation::after {
+    animation: none !important;
+  }
+}
+
+
+
+/* ==========================================================
+   WEATHERPRO FINAL RAIN FIX
+   Hilangkan lapisan hujan duplikat yang membuat garis terlalu
+   rapat pada seluruh layar. Efek cuaca tetap bergerak mengikuti
+   kelas weather-scene-* dan weather-effect-*.
+========================================================== */
+
+/* ::after aplikasi hanya menjadi lapisan penggelap lembut.
+   Jangan gunakan lagi sebagai lapisan hujan kedua. */
+.weather-app:has(.current-weather.weather-effect-rain.is-night)::after,
+.weather-app:has(.current-weather.weather-effect-thunder.is-night)::after {
+  background-color: rgba(3, 12, 27, .12) !important;
+  background-image: linear-gradient(
+    180deg,
+    rgba(5, 14, 31, .08),
+    rgba(5, 14, 31, .16)
+  ) !important;
+  background-size: 100% 100% !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  animation: none !important;
+  opacity: .38 !important;
+}
+
+/* Gerimis di foto halaman: sangat tipis dan jarang. */
+.weather-app > .weather-scene-drizzle::before {
+  opacity: .075 !important;
+  background-image: repeating-linear-gradient(
+    108deg,
+    transparent 0 82px,
+    rgba(224, 243, 255, .28) 83px 84px,
+    transparent 85px 168px
+  ) !important;
+  background-size: 174px 230px !important;
+  animation: scene-drizzle-fall 2.6s linear infinite !important;
+}
+
+.weather-app > .weather-scene-drizzle::after {
+  opacity: .035 !important;
+  background-image: repeating-linear-gradient(
+    108deg,
+    transparent 0 110px,
+    rgba(205, 230, 250, .24) 111px 112px,
+    transparent 113px 225px
+  ) !important;
+  background-size: 230px 290px !important;
+  animation: scene-drizzle-fall 3.2s linear infinite !important;
+}
+
+/* Hujan biasa di foto halaman: terlihat tetapi tidak memenuhi layar. */
+.weather-app > .weather-scene-rain::before {
+  opacity: .14 !important;
+  background-image: repeating-linear-gradient(
+    108deg,
+    transparent 0 62px,
+    rgba(224, 243, 255, .32) 63px 64px,
+    transparent 65px 130px
+  ) !important;
+  background-size: 138px 190px !important;
+  animation: scene-rain-fast 1.35s linear infinite !important;
+}
+
+.weather-app > .weather-scene-rain::after {
+  opacity: .065 !important;
+  background-image: repeating-linear-gradient(
+    108deg,
+    transparent 0 92px,
+    rgba(197, 225, 250, .26) 93px 94px,
+    transparent 95px 190px
+  ) !important;
+  background-size: 198px 250px !important;
+  animation: scene-rain-slow 1.8s linear infinite !important;
+}
+
+/* Badai lebih deras daripada hujan, tetapi tetap tidak menutupi foto. */
+.weather-app > .weather-scene-thunder::before {
+  opacity: .28 !important;
+  background-size: 82px 135px !important;
+  animation-duration: .95s !important;
+}
+
+.weather-app > .weather-scene-thunder::after {
+  opacity: .15 !important;
+  background-size: 124px 175px !important;
+  animation:
+    scene-rain-slow 1.15s linear infinite,
+    scene-lightning 8s linear infinite !important;
+}
+
+/* Lapisan dasar dalam kartu cuaca. */
+.weather-app .current-weather.weather-effect-rain .weather-animation {
+  opacity: .20 !important;
+  background: transparent !important;
+}
+
+.weather-app .current-weather.weather-effect-rain .weather-animation::before {
+  opacity: .34 !important;
+  background-image: repeating-linear-gradient(
+    108deg,
+    transparent 0 66px,
+    rgba(239, 249, 255, .44) 67px 68px,
+    transparent 69px 138px
+  ) !important;
+  background-size: 145px 190px !important;
+  animation: card-rain-fast 1.35s linear infinite !important;
+}
+
+.weather-app .current-weather.weather-effect-rain .weather-animation::after {
+  opacity: .16 !important;
+  background-image: repeating-linear-gradient(
+    108deg,
+    transparent 0 102px,
+    rgba(204, 231, 255, .34) 103px 104px,
+    transparent 105px 210px
+  ) !important;
+  background-size: 218px 260px !important;
+  animation: card-rain-slow 1.8s linear infinite !important;
+}
+
+/* Gerimis pada kartu: lebih halus daripada hujan biasa. */
+.weather-app .current-weather.weather-effect-drizzle .weather-animation {
+  opacity: .13 !important;
+}
+
+.weather-app .current-weather.weather-effect-drizzle .weather-animation::before {
+  opacity: .28 !important;
+  background-size: 170px 220px !important;
+  animation-duration: 2.6s !important;
+}
+
+.weather-app .current-weather.weather-effect-drizzle .weather-animation::after {
+  opacity: .12 !important;
+  background-size: 235px 290px !important;
+  animation-duration: 3.2s !important;
+}
+
+/* Badai: cukup kuat untuk terlihat, tetap ada ruang bagi foto dan teks. */
+.weather-app .current-weather.weather-effect-thunder .weather-animation {
+  opacity: .38 !important;
+}
+
+.weather-app .current-weather.weather-effect-thunder .weather-animation::before {
+  opacity: .48 !important;
+  background-size: 88px 140px !important;
+}
+
+.weather-app .current-weather.weather-effect-thunder .weather-animation::after {
+  opacity: .24 !important;
+  background-size: 132px 185px !important;
+}
+
+/* Pastikan semua lapisan berada di belakang konten dan di dalam kartu. */
+.weather-app > .weather-scene-overlay {
+  z-index: 0 !important;
+}
+
+.weather-app > .sidebar,
+.weather-app > .main-content {
+  position: relative;
+  z-index: 1;
+}
+
+.weather-app .current-weather {
+  isolation: isolate;
+}
+
+.weather-app .current-weather .weather-animation {
+  z-index: 2 !important;
+  border-radius: inherit !important;
+  pointer-events: none !important;
+}
+
+.weather-app .current-weather .night-sky-overlay {
+  z-index: 1 !important;
+  pointer-events: none !important;
+}
+
+.weather-app .current-weather .current-copy,
+.weather-app .current-weather .weather-symbol {
+  position: relative !important;
+  z-index: 4 !important;
+}
+
+/* Mode hemat animasi tetap dihormati. */
+@media (prefers-reduced-motion: reduce) {
+  .weather-app > .weather-scene-overlay::before,
+  .weather-app > .weather-scene-overlay::after,
+  .weather-app .current-weather .weather-animation::before,
+  .weather-app .current-weather .weather-animation::after {
+    animation: none !important;
+  }
+}
+
+
+
+/* ==========================================================
+   RAIN VISUAL REFINEMENT
+   Hujan dibatasi ke foto di dalam kartu cuaca.
+   Tidak ada lagi garis hujan tebal di seluruh layar.
+========================================================== */
+
+/* Matikan dua lapisan hujan global yang membuat seluruh halaman bergaris. */
+.weather-app > .weather-scene-overlay.weather-scene-drizzle::before,
+.weather-app > .weather-scene-overlay.weather-scene-drizzle::after,
+.weather-app > .weather-scene-overlay.weather-scene-rain::before,
+.weather-app > .weather-scene-overlay.weather-scene-rain::after,
+.weather-app > .weather-scene-overlay.weather-scene-thunder::before,
+.weather-app > .weather-scene-overlay.weather-scene-thunder::after {
+  display: none !important;
+  animation: none !important;
+}
+
+/* Lapisan gelap global tidak boleh menambahkan hujan. */
+.weather-app:has(.current-weather.weather-effect-rain.is-night)::after,
+.weather-app:has(.current-weather.weather-effect-drizzle.is-night)::after,
+.weather-app:has(.current-weather.weather-effect-thunder.is-night)::after {
+  background-image: linear-gradient(
+    180deg,
+    rgba(5, 14, 31, .08),
+    rgba(5, 14, 31, .16)
+  ) !important;
+  animation: none !important;
+  opacity: 1 !important;
+}
+
+/* Kartu cuaca menjadi satu-satunya area dengan animasi hujan. */
+.weather-app .current-weather.weather-effect-rain .weather-animation,
+.weather-app .current-weather.weather-effect-drizzle .weather-animation,
+.weather-app .current-weather.weather-effect-thunder .weather-animation {
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 2 !important;
+  border-radius: inherit !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+  background: transparent !important;
+}
+
+/* Gerimis: sangat ringan, tipis dan jarang. */
+.weather-app .current-weather.weather-effect-drizzle .weather-animation {
+  opacity: .16 !important;
+}
+
+.weather-app .current-weather.weather-effect-drizzle .weather-animation::before {
+  content: "";
+  position: absolute;
+  inset: -30% -20%;
+  background-image: repeating-linear-gradient(
+    108deg,
+    transparent 0 105px,
+    rgba(235, 247, 255, .42) 106px 107px,
+    transparent 108px 210px
+  );
+  background-size: 220px 250px;
+  opacity: .55;
+  animation: soft-drizzle-card 3.2s linear infinite;
+}
+
+.weather-app .current-weather.weather-effect-drizzle .weather-animation::after {
+  content: "";
+  position: absolute;
+  inset: -30% -20%;
+  background-image: repeating-linear-gradient(
+    108deg,
+    transparent 0 145px,
+    rgba(205, 231, 255, .34) 146px 147px,
+    transparent 148px 290px
+  );
+  background-size: 300px 320px;
+  opacity: .34;
+  animation: soft-drizzle-card 4s linear infinite;
+}
+
+@keyframes soft-drizzle-card {
+  from { transform: translate3d(0, -18%, 0); }
+  to { transform: translate3d(-13px, 22%, 0); }
+}
+
+/* Hujan biasa: lebih terlihat dari gerimis, tetapi tetap halus. */
+.weather-app .current-weather.weather-effect-rain .weather-animation {
+  opacity: .23 !important;
+}
+
+.weather-app .current-weather.weather-effect-rain .weather-animation::before {
+  content: "";
+  position: absolute;
+  inset: -35% -20%;
+  background-image: repeating-linear-gradient(
+    108deg,
+    transparent 0 75px,
+    rgba(235, 247, 255, .48) 76px 77px,
+    transparent 78px 150px
+  );
+  background-size: 160px 205px;
+  opacity: .58;
+  animation: gentle-rain-card 1.75s linear infinite;
+}
+
+.weather-app .current-weather.weather-effect-rain .weather-animation::after {
+  content: "";
+  position: absolute;
+  inset: -35% -20%;
+  background-image: repeating-linear-gradient(
+    108deg,
+    transparent 0 115px,
+    rgba(205, 231, 255, .38) 116px 117px,
+    transparent 118px 230px
+  );
+  background-size: 240px 270px;
+  opacity: .4;
+  animation: gentle-rain-card 2.2s linear infinite;
+}
+
+@keyframes gentle-rain-card {
+  from { transform: translate3d(0, -20%, 0); }
+  to { transform: translate3d(-20px, 28%, 0); }
+}
+
+/* Badai: hujan lebih rapat dan kilat hanya di kartu cuaca. */
+.weather-app .current-weather.weather-effect-thunder .weather-animation {
+  opacity: .36 !important;
+  animation: soft-card-lightning 8s linear infinite !important;
+}
+
+.weather-app .current-weather.weather-effect-thunder .weather-animation::before {
+  content: "";
+  position: absolute;
+  inset: -40% -20%;
+  background-image: repeating-linear-gradient(
+    108deg,
+    transparent 0 51px,
+    rgba(235, 247, 255, .55) 52px 53px,
+    transparent 54px 105px
+  );
+  background-size: 112px 165px;
+  animation: gentle-rain-card 1s linear infinite;
+}
+
+.weather-app .current-weather.weather-effect-thunder .weather-animation::after {
+  content: "";
+  position: absolute;
+  inset: -40% -20%;
+  background-image: repeating-linear-gradient(
+    108deg,
+    transparent 0 82px,
+    rgba(205, 231, 255, .42) 83px 84px,
+    transparent 85px 166px
+  );
+  background-size: 174px 220px;
+  animation: gentle-rain-card 1.35s linear infinite;
+}
+
+@keyframes soft-card-lightning {
+  0%, 72%, 75%, 100% { filter: brightness(1); }
+  73% { filter: brightness(1.22); }
+  74% { filter: brightness(1.04); }
+}
+
+/* Konten tetap terlihat jelas di atas efek hujan. */
+.weather-app .current-weather .weather-animation {
+  mix-blend-mode: screen;
+}
+
+.weather-app .current-weather .current-copy,
+.weather-app .current-weather .weather-symbol {
+  position: relative !important;
+  z-index: 4 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weather-app .current-weather .weather-animation,
+  .weather-app .current-weather .weather-animation::before,
+  .weather-app .current-weather .weather-animation::after {
+    animation: none !important;
+  }
+}
+
+
+
+/* ==========================================================
+   FINAL: GERIMIS TERLIHAT, TETAP NATURAL
+   Hanya aktif untuk weather-scene-drizzle / weather-effect-drizzle.
+   Latar foto mendapat gerimis halus; kartu kaca sedikit lebih jelas.
+========================================================== */
+
+/* Aktifkan kembali lapisan gerimis di foto halaman.
+   Overlay berada di atas foto latar, di bawah header/kartu/sidebar. */
+.weather-app > .weather-scene-overlay.weather-scene-drizzle::before,
+.weather-app > .weather-scene-overlay.weather-scene-drizzle::after {
+  display: block !important;
+  content: "" !important;
+  position: absolute !important;
+  inset: -22% -12% !important;
+  pointer-events: none !important;
+  background-repeat: repeat !important;
+  transform: translate3d(0, 0, 0);
+}
+
+.weather-app > .weather-scene-overlay.weather-scene-drizzle::before {
+  opacity: .18 !important;
+  background-image: repeating-linear-gradient(
+    108deg,
+    transparent 0 54px,
+    rgba(230, 243, 255, .48) 55px 56px,
+    transparent 57px 112px
+  ) !important;
+  background-size: 118px 178px !important;
+  animation: visible-drizzle-background 2.2s linear infinite !important;
+}
+
+.weather-app > .weather-scene-overlay.weather-scene-drizzle::after {
+  opacity: .10 !important;
+  background-image: repeating-linear-gradient(
+    108deg,
+    transparent 0 83px,
+    rgba(205, 229, 250, .42) 84px 85px,
+    transparent 86px 170px
+  ) !important;
+  background-size: 176px 235px !important;
+  animation: visible-drizzle-background 2.8s linear infinite !important;
+}
+
+@keyframes visible-drizzle-background {
+  from { transform: translate3d(0, -14%, 0); }
+  to { transform: translate3d(-15px, 22%, 0); }
+}
+
+/* Naikkan visibilitas gerimis pada foto yang terlihat melalui tempered glass. */
+.weather-app .current-weather.weather-effect-drizzle .weather-animation {
+  opacity: .48 !important;
+  mix-blend-mode: screen !important;
+}
+
+.weather-app .current-weather.weather-effect-drizzle .weather-animation::before {
+  display: block !important;
+  opacity: .62 !important;
+  inset: -30% -20% !important;
+  background-image: repeating-linear-gradient(
+    108deg,
+    transparent 0 44px,
+    rgba(235, 247, 255, .62) 45px 46.5px,
+    transparent 47.5px 95px
+  ) !important;
+  background-size: 100px 150px !important;
+  animation: visible-drizzle-card 1.8s linear infinite !important;
+}
+
+.weather-app .current-weather.weather-effect-drizzle .weather-animation::after {
+  display: block !important;
+  opacity: .36 !important;
+  inset: -30% -20% !important;
+  background-image: repeating-linear-gradient(
+    108deg,
+    transparent 0 70px,
+    rgba(205, 231, 255, .50) 71px 72px,
+    transparent 73px 145px
+  ) !important;
+  background-size: 150px 205px !important;
+  animation: visible-drizzle-card 2.35s linear infinite !important;
+}
+
+@keyframes visible-drizzle-card {
+  from { transform: translate3d(0, -16%, 0); }
+  to { transform: translate3d(-17px, 25%, 0); }
+}
+
+/* Hujan biasa dan badai tetap memakai intensitas berbeda. */
+.weather-app .current-weather.weather-effect-rain .weather-animation {
+  opacity: .36 !important;
+}
+
+.weather-app .current-weather.weather-effect-thunder .weather-animation {
+  opacity: .52 !important;
+}
+
+/* Pastikan efek tidak menutupi teks, ikon, atau tombol. */
+.weather-app > .weather-scene-overlay {
+  z-index: 0 !important;
+  pointer-events: none !important;
+}
+
+.weather-app > .sidebar,
+.weather-app > .main-content {
+  position: relative;
+  z-index: 1;
+}
+
+.weather-app .current-weather {
+  isolation: isolate;
+}
+
+.weather-app .current-weather .weather-animation {
+  z-index: 2 !important;
+  pointer-events: none !important;
+}
+
+.weather-app .current-weather .current-copy,
+.weather-app .current-weather .weather-symbol {
+  position: relative !important;
+  z-index: 4 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weather-app > .weather-scene-overlay.weather-scene-drizzle::before,
+  .weather-app > .weather-scene-overlay.weather-scene-drizzle::after,
+  .weather-app .current-weather.weather-effect-drizzle .weather-animation::before,
+  .weather-app .current-weather.weather-effect-drizzle .weather-animation::after {
+    animation: none !important;
+  }
+}
+
+
+
+/* ==========================================================
+   WEATHERPRO MAP PAGE - POLISHED GLASS UI
+========================================================== */
+
+.map-page-real {
+  min-width: 0;
+}
+
+.map-page-real .map-heading {
+  margin-bottom: 2px;
+}
+
+.map-page-real .map-heading h2 {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  letter-spacing: -.5px;
+}
+
+.map-page-real .real-map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(290px, .82fr);
+  align-items: stretch;
+  gap: 20px;
+  min-width: 0;
+}
+
+.map-page-real .real-map-container {
+  position: relative;
+  height: 590px;
+  min-width: 0;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 23px;
+  background: rgba(8, 24, 43, .52);
+  box-shadow: 0 18px 48px rgba(0,0,0,.24);
+}
+
+.map-page-real .weather-leaflet-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  background: #142b43;
+}
+
+.map-page-real .map-live-label,
+.map-page-real .map-coordinate-label {
+  position: absolute;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 13px;
+  color: #fff;
+  background: rgba(5, 17, 34, .78);
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 12px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 8px 24px rgba(0,0,0,.18);
+  font-size: 11px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.map-page-real .map-live-label {
+  top: 15px;
+  left: 15px;
+}
+
+.map-page-real .map-coordinate-label {
+  right: 15px;
+  bottom: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.map-page-real .map-recenter-button {
+  position: absolute;
+  z-index: 650;
+  top: 66px;
+  left: 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 39px;
+  padding: 0 12px;
+  color: #fff;
+  background: rgba(5, 17, 34, .82);
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 11px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 6px 18px rgba(0,0,0,.2);
+  font-size: 12px;
+  font-weight: 700;
+  transition: background .2s ease, transform .2s ease;
+}
+
+.map-page-real .map-recenter-button:hover {
+  background: rgba(31, 125, 220, .9);
+  transform: translateY(-1px);
+}
+
+.map-page-real .map-recenter-button > span:first-child {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.map-page-real .map-weather-panel {
+  min-width: 0;
+  padding: 22px;
+  background: rgba(7, 26, 47, .62);
+  border: 1px solid rgba(255,255,255,.19);
+  border-radius: 23px;
+  box-shadow: 0 15px 40px rgba(0,0,0,.18);
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+}
+
+.map-page-real .map-panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.map-page-real .map-panel-heading > span {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: rgba(65,160,255,.16);
+  border: 1px solid rgba(105,185,255,.2);
+  font-size: 20px;
+}
+
+.map-page-real .map-panel-heading h3 {
+  margin: 0 0 4px;
+  color: #fff;
+  font-size: 16px;
+}
+
+.map-page-real .map-panel-heading p {
+  margin: 0;
+  color: #a9bdd3;
+  font-size: 12px;
+}
+
+.map-page-real .map-place-info {
+  padding: 17px;
+  margin-bottom: 13px;
+  background: rgba(76,155,255,.11);
+  border: 1px solid rgba(88,166,255,.2);
+  border-radius: 16px;
+}
+
+.map-page-real .map-place-info > span {
+  color: #69bdff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+}
+
+.map-page-real .map-place-info h2 {
+  margin: 9px 0 5px;
+  color: #fff;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 23px;
+  overflow-wrap: anywhere;
+}
+
+.map-page-real .map-place-info p {
+  margin: 0;
+  color: #a9bdd3;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.map-page-real .map-weather-stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 11px 2px;
+  border-bottom: 1px solid rgba(255,255,255,.09);
+}
+
+.map-page-real .map-weather-stat span {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #aebfd2;
+  font-size: 12px;
+}
+
+.map-page-real .map-weather-stat span i {
+  width: 23px;
+  font-style: normal;
+  text-align: center;
+}
+
+.map-page-real .map-weather-stat strong {
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.map-page-real .map-panel-footer {
+  display: flex;
+  gap: 8px;
+  margin: 17px 0;
+  color: #9db2c9;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.map-page-real .map-panel-footer span {
+  color: #37e49a;
+}
+
+.map-page-real .map-open-link {
+  display: block;
+  padding: 13px;
+  text-align: center;
+  color: #fff;
+  text-decoration: none;
+  background: linear-gradient(135deg, #258ff0, #36b9e7);
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  transition: .2s ease;
+}
+
+.map-page-real .map-open-link:hover {
+  filter: brightness(1.12);
+  transform: translateY(-2px);
+}
+
+.map-page-real .weather-map-marker {
+  background: transparent;
+  border: 0;
+}
+
+.map-page-real .map-marker-pin {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  background: #168cff;
+  border: 4px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  box-shadow: 0 4px 18px rgba(0,0,0,.45);
+}
+
+.map-page-real .map-marker-pin span {
+  width: 9px;
+  height: 9px;
+  background: #fff;
+  border-radius: 50%;
+}
+
+.map-page-real .map-popup {
+  min-width: 150px;
+  color: #14243a;
+}
+
+.map-page-real .map-popup p {
+  margin: 5px 0;
+}
+
+.map-page-real .map-popup small {
+  color: #66758a;
+}
+
+.map-page-real .map-empty {
+  min-height: 260px;
+  padding: 55px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  color: #a5b5c8;
+}
+
+.map-page-real .map-empty span {
+  font-size: 42px;
+}
+
+.map-page-real .map-empty h3,
+.map-page-real .map-empty p {
+  margin: 0;
+}
+
+.map-page-real .leaflet-control-layers {
+  color: #eaf4ff;
+  background: rgba(5,17,34,.88);
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.2);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.map-page-real .leaflet-control-layers-expanded {
+  padding: 10px 12px;
+}
+
+.map-page-real .leaflet-control-layers label {
+  color: #eaf4ff;
+  font-size: 12px;
+}
+
+.map-page-real .leaflet-bar a {
+  color: #eaf4ff;
+  background: rgba(5,17,34,.88);
+  border-color: rgba(255,255,255,.18);
+}
+
+.map-page-real .leaflet-bar a:hover {
+  color: #fff;
+  background: #1d75c9;
+}
+
+.theme-light .map-page-real .map-weather-panel {
+  background: rgba(255,255,255,.78);
+  border-color: rgba(30,75,120,.14);
+}
+
+.theme-light .map-page-real .map-panel-heading h3,
+.theme-light .map-page-real .map-place-info h2,
+.theme-light .map-page-real .map-weather-stat strong {
+  color: #19324d;
+}
+
+.theme-light .map-page-real .map-panel-heading p,
+.theme-light .map-page-real .map-place-info p,
+.theme-light .map-page-real .map-weather-stat span,
+.theme-light .map-page-real .map-panel-footer {
+  color: #637b94;
+}
+
+.theme-light .map-page-real .map-weather-stat {
+  border-bottom-color: rgba(25,60,95,.1);
+}
+
+@media (max-width: 1100px) {
+  .map-page-real .real-map-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .map-page-real .real-map-container {
+    height: 480px;
+  }
+}
+
+@media (max-width: 700px) {
+  .map-page-real .map-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .map-page-real .map-heading h2 {
+    font-size: 22px;
+  }
+
+  .map-page-real .real-map-container {
+    height: 410px;
+    border-radius: 17px;
+  }
+
+  .map-page-real .map-weather-panel {
+    padding: 17px;
+    border-radius: 17px;
+  }
+
+  .map-page-real .map-coordinate-label {
+    right: 10px;
+    bottom: 10px;
+    max-width: calc(100% - 20px);
+    padding: 8px 10px;
+    font-size: 9px;
+  }
+
+  .map-page-real .map-live-label {
+    top: 10px;
+    left: 10px;
+  }
+
+  .map-page-real .map-recenter-button {
+    top: 59px;
+    left: 10px;
+  }
+}
+
+
+/* WEATHER LAYERS - MAP PAGE */
+.map-page-real .map-weather-layer-hint {
+  position: absolute;
+  z-index: 650;
+  left: 18px;
+  bottom: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  pointer-events: none;
+}
+
+.map-page-real .map-weather-layer-hint span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 11px;
+  color: #eaf6ff;
+  background: rgba(5, 24, 45, 0.78);
+  border: 1px solid rgba(170, 214, 245, 0.22);
+  border-radius: 999px;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.map-page-real .leaflet-control-layers {
+  color: #edf7ff;
+  background: rgba(5, 24, 45, 0.9);
+  border: 1px solid rgba(170, 214, 245, 0.25);
+  border-radius: 13px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.map-page-real .leaflet-control-layers label {
+  color: inherit;
+  font-size: 12px;
+}
+
+.map-page-real .leaflet-control-layers-separator {
+  border-top-color: rgba(170, 214, 245, 0.2);
+}
+
+@media (max-width: 600px) {
+  .map-page-real .map-weather-layer-hint {
+    left: 10px;
+    bottom: 10px;
+    gap: 5px;
+  }
+
+  .map-page-real .map-weather-layer-hint span {
+    padding: 7px 9px;
     font-size: 10px;
   }
+}
 
-  .day-description {
+
+/* FIX: beri jarak antara tombol Lokasi Saya dan kontrol zoom Leaflet */
+.map-page-real .weather-leaflet-map .leaflet-top.leaflet-left {
+  top: 112px !important;
+  left: 10px !important;
+}
+
+/* Pastikan tombol Lokasi Saya tetap berada di atas peta dan tidak menutupi zoom */
+.map-page-real .map-recenter-button {
+  top: 66px;
+  left: 15px;
+}
+
+@media (max-width: 600px) {
+  .map-page-real .weather-leaflet-map .leaflet-top.leaflet-left {
+    top: 106px !important;
+    left: 8px !important;
+  }
+
+  .map-page-real .map-recenter-button {
+    top: 59px;
+    left: 10px;
+  }
+}
+
+/* Buat piksel awan yang tersedia lebih mudah terlihat di atas peta satelit */
+.weather-leaflet-map .weather-cloud-tiles {
+  filter: brightness(1.35) contrast(1.55) saturate(1.25);
+}
+
+/*
+  WEATHERPRO — SINKRONISASI GELAP SIANG/MALAM
+  Tempelkan di BAGIAN PALING BAWAH App.css.
+  Class waktu dipasang oleh App.jsx berdasarkan current.is_day dari Open-Meteo.
+*/
+
+/* Malam: terapkan filter yang sama ke semua halaman, termasuk Peta Cuaca. */
+.weather-app.weather-time-night::before {
+  filter: brightness(.43) saturate(.72) !important;
+}
+
+.weather-app.weather-time-night::after {
+  background: linear-gradient(
+    180deg,
+    rgba(3, 9, 25, .48),
+    rgba(3, 12, 31, .66)
+  ) !important;
+  background-image: none !important;
+  animation: none !important;
+  opacity: 1 !important;
+}
+
+/* Siang: pulihkan pencahayaan normal tanpa filter malam. */
+.weather-app.weather-time-day::before {
+  filter: none !important;
+}
+
+.weather-app.weather-time-day::after {
+  background: rgba(3, 14, 29, .12) !important;
+  background-image: none !important;
+  animation: none !important;
+  opacity: 1 !important;
+}
+
+/* Hindari aturan lama yang hanya aktif ketika kartu Beranda ada. */
+.weather-app:has(.current-weather.is-night)::before,
+.weather-app:has(.current-weather.is-night)::after {
+  /* Class weather-time-night di atas menjadi sumber pengaturan global. */
+}
+/* =========================================================
+   WEATHER ANIMATION REFINEMENT
+   Tempel di bagian PALING BAWAH src/App.css
+   Efek hanya aktif pada kartu cuaca di halaman Beranda.
+========================================================= */
+
+.weather-app .page-content > .current-weather .weather-animation {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 1 !important;
+}
+
+/* GERIMIS: butiran halus, jarang, dan bergerak pelan */
+.weather-app .page-content > .current-weather.weather-effect-drizzle .weather-animation {
+  opacity: .42 !important;
+  background-image:
+    radial-gradient(ellipse at 18% 22%, rgba(235, 246, 255, .72) 0 1px, transparent 2px),
+    radial-gradient(ellipse at 68% 14%, rgba(235, 246, 255, .55) 0 1px, transparent 2px),
+    radial-gradient(ellipse at 43% 58%, rgba(235, 246, 255, .62) 0 1px, transparent 2px);
+  background-size: 118px 145px, 173px 190px, 211px 230px;
+  animation: drizzle-drift 5.5s linear infinite;
+}
+
+.weather-app .page-content > .current-weather.weather-effect-drizzle .weather-animation::before,
+.weather-app .page-content > .current-weather.weather-effect-drizzle .weather-animation::after {
+  content: none !important;
+}
+
+@keyframes drizzle-drift {
+  from { background-position: 0 -140px, 30px -190px, 70px -230px; }
+  to   { background-position: 24px 420px, 65px 510px, 15px 620px; }
+}
+
+/* HUJAN: dua lapisan garis tipis dengan arah dan kecepatan berbeda */
+.weather-app .page-content > .current-weather.weather-effect-rain .weather-animation {
+  opacity: .52 !important;
+  background: transparent !important;
+}
+
+.weather-app .page-content > .current-weather.weather-effect-rain .weather-animation::before {
+  content: "";
+  position: absolute;
+  inset: -55% -25%;
+  background-image: repeating-linear-gradient(
+    103deg,
+    transparent 0 18px,
+    rgba(222, 239, 255, .42) 19px,
+    rgba(222, 239, 255, .42) 20px,
+    transparent 21px 39px
+  );
+  background-size: 58px 90px;
+  animation: rain-layer-near  .72s linear infinite;
+}
+
+.weather-app .page-content > .current-weather.weather-effect-rain .weather-animation::after {
+  content: "";
+  position: absolute;
+  inset: -65% -30%;
+  background-image: repeating-linear-gradient(
+    103deg,
+    transparent 0 31px,
+    rgba(222, 239, 255, .22) 32px,
+    rgba(222, 239, 255, .22) 33px,
+    transparent 34px 62px
+  );
+  background-size: 91px 130px;
+  animation: rain-layer-far 1.08s linear infinite;
+}
+
+@keyframes rain-layer-near {
+  from { transform: translate3d(0, -12%, 0); }
+  to   { transform: translate3d(-42px, 48%, 0); }
+}
+
+@keyframes rain-layer-far {
+  from { transform: translate3d(0, -18%, 0); }
+  to   { transform: translate3d(-28px, 52%, 0); }
+}
+
+/* KABUT: pita kabut lebar, transparan, dan bergerak perlahan */
+.weather-app .page-content > .current-weather.weather-effect-fog .weather-animation {
+  opacity: .72 !important;
+  background:
+    linear-gradient(180deg, transparent 15%, rgba(224, 237, 247, .12) 48%, transparent 76%);
+}
+
+.weather-app .page-content > .current-weather.weather-effect-fog .weather-animation::before {
+  content: "";
+  position: absolute;
+  top: 18%;
+  left: -45%;
+  width: 190%;
+  height: 34%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(235, 244, 250, .13) 20%,
+    rgba(245, 249, 252, .30) 48%,
+    rgba(226, 238, 247, .14) 72%,
+    transparent
+  );
+  filter: blur(17px);
+  animation: fog-bank-one 18s ease-in-out infinite alternate;
+}
+
+.weather-app .page-content > .current-weather.weather-effect-fog .weather-animation::after {
+  content: "";
+  position: absolute;
+  top: 55%;
+  left: -55%;
+  width: 210%;
+  height: 25%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(235, 244, 250, .12) 28%,
+    rgba(245, 249, 252, .23) 55%,
+    transparent
+  );
+  filter: blur(22px);
+  animation: fog-bank-two 24s ease-in-out infinite alternate;
+}
+
+@keyframes fog-bank-one {
+  from { transform: translateX(-5%); }
+  to   { transform: translateX(13%); }
+}
+
+@keyframes fog-bank-two {
+  from { transform: translateX(12%); }
+  to   { transform: translateX(-10%); }
+}
+
+/* BERAWAN: gradasi awan tipis, bukan bentuk lingkaran */
+.weather-app .page-content > .current-weather.weather-effect-cloudy .weather-animation {
+  opacity: .34 !important;
+  background:
+    radial-gradient(ellipse at 22% 28%, rgba(220, 232, 243, .19), transparent 42%),
+    radial-gradient(ellipse at 78% 22%, rgba(213, 227, 240, .16), transparent 46%),
+    linear-gradient(180deg, rgba(208, 224, 239, .08), transparent 65%);
+  background-size: 145% 115%, 155% 130%, 100% 100%;
+  animation: cloud-layer-drift 26s ease-in-out infinite alternate;
+}
+
+.weather-app .page-content > .current-weather.weather-effect-cloudy .weather-animation::before,
+.weather-app .page-content > .current-weather.weather-effect-cloudy .weather-animation::after {
+  content: none !important;
+}
+
+@keyframes cloud-layer-drift {
+  from { background-position: 0% 0%, 100% 10%, center; }
+  to   { background-position: 22% 8%, 75% 18%, center; }
+}
+
+/* Hormati pengaturan perangkat untuk mengurangi gerakan */
+@media (prefers-reduced-motion: reduce) {
+  .weather-app .page-content > .current-weather .weather-animation,
+  .weather-app .page-content > .current-weather .weather-animation::before,
+  .weather-app .page-content > .current-weather .weather-animation::after {
+    animation: none !important;
+  }
+}
+/* =========================================================
+   PENYEMPURNAAN BADAI PETIR & SUASANA MALAM
+   Tempel di bagian PALING BAWAH src/App.css
+========================================================= */
+
+/* BADAI: kilatan singkat, lembut, tidak terus-menerus */
+.weather-app .page-content > .current-weather.weather-effect-thunder .weather-animation {
+  opacity: .72 !important;
+  animation: storm-sky-flash 8.5s linear infinite !important;
+  background: transparent;
+}
+
+@keyframes storm-sky-flash {
+  0%, 72%, 74%, 77%, 100% {
+    background-color: transparent;
+  }
+  72.4% {
+    background-color: rgba(221, 235, 255, .05);
+  }
+  73% {
+    background-color: rgba(225, 239, 255, .27);
+  }
+  73.35% {
+    background-color: rgba(225, 239, 255, .04);
+  }
+  74.2% {
+    background-color: rgba(225, 239, 255, .17);
+  }
+  75% {
+    background-color: transparent;
+  }
+}
+
+/* Lapisan cahaya kilat menyebar, bukan kotak putih */
+.weather-app .page-content > .current-weather.weather-effect-thunder .weather-animation::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 72% 24%,
+    rgba(225, 238, 255, .28),
+    rgba(210, 228, 255, .08) 34%,
+    transparent 68%
+  );
+  opacity: 0;
+  animation: storm-light-spread 8.5s linear infinite;
+}
+
+@keyframes storm-light-spread {
+  0%, 72%, 75%, 100% { opacity: 0; }
+  73% { opacity: .9; }
+  73.5% { opacity: .12; }
+  74.2% { opacity: .55; }
+  75% { opacity: 0; }
+}
+
+/* MALAM: suasana lebih dalam, tetapi foto tetap terlihat */
+.weather-app .page-content > .current-weather.is-night {
+  isolation: isolate;
+}
+
+.weather-app .page-content > .current-weather.is-night::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(4, 12, 28, .12) 0%,
+    rgba(5, 15, 32, .04) 48%,
+    rgba(3, 10, 24, .30) 100%
+  );
+}
+
+/* Bintang hanya memperkuat langit malam cerah; tidak mengganggu cuaca lain */
+.weather-app .page-content > .current-weather.is-night .night-sky-overlay.night-sky-clear {
+  opacity: .42;
+}
+
+.weather-app .page-content > .current-weather.is-night .night-sky-overlay.night-sky-clear::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,.78) 0 1px, transparent 1.8px),
+    radial-gradient(circle, rgba(220,235,255,.58) 0 1px, transparent 1.7px);
+  background-size: 83px 71px, 127px 109px;
+  background-position: 11px 17px, 49px 38px;
+  opacity: .42;
+  animation: night-stars-twinkle 5s ease-in-out infinite alternate;
+}
+
+@keyframes night-stars-twinkle {
+  from { opacity: .22; }
+  to   { opacity: .55; }
+}
+
+/* Hindari kilatan/gerakan jika perangkat meminta reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .weather-app .page-content > .current-weather.weather-effect-thunder .weather-animation,
+  .weather-app .page-content > .current-weather.weather-effect-thunder .weather-animation::after,
+  .weather-app .page-content > .current-weather.is-night .night-sky-overlay.night-sky-clear::after {
+    animation: none !important;
+  }
+}
+/* =========================================================
+   WEATHER BACKGROUND TRANSITION
+   Tempel di PALING BAWAH src/App.css.
+   Memperhalus masuknya foto saat kondisi cuaca/siang-malam berubah.
+========================================================= */
+
+/* Perubahan pencahayaan dan posisi dibuat lembut */
+.weather-app::before {
+  transition:
+    filter 1.4s ease,
+    transform 2.2s ease,
+    background-position 2.2s ease !important;
+  will-change: filter, opacity, transform;
+}
+
+/* Transisi lapisan suasana malam/siang */
+.weather-app::after {
+  transition:
+    background-color 1.4s ease,
+    opacity 1.4s ease !important;
+}
+
+/* Foto baru masuk dengan fade lembut ketika kondisi berganti.
+   Setiap nama animasi berbeda agar animasi dapat dimulai ulang
+   saat class kondisi pada elemen .weather-app berubah. */
+.weather-app.weather-condition-clear::before {
+  animation: weather-photo-fade-clear 1.25s ease-out both;
+}
+
+.weather-app.weather-condition-cloudy::before {
+  animation: weather-photo-fade-cloudy 1.25s ease-out both;
+}
+
+.weather-app.weather-condition-fog::before {
+  animation: weather-photo-fade-fog 1.6s ease-out both;
+}
+
+.weather-app.weather-condition-drizzle::before {
+  animation: weather-photo-fade-drizzle 1.25s ease-out both;
+}
+
+.weather-app.weather-condition-rain::before {
+  animation: weather-photo-fade-rain 1.25s ease-out both;
+}
+
+.weather-app.weather-condition-snow::before {
+  animation: weather-photo-fade-snow 1.5s ease-out both;
+}
+
+.weather-app.weather-condition-thunder::before {
+  animation: weather-photo-fade-thunder 1.1s ease-out both;
+}
+
+@keyframes weather-photo-fade-clear {
+  from { opacity: .58; transform: scale(1.045); }
+  to   { opacity: 1; transform: scale(1.02); }
+}
+
+@keyframes weather-photo-fade-cloudy {
+  from { opacity: .62; transform: scale(1.04); }
+  to   { opacity: 1; transform: scale(1.02); }
+}
+
+@keyframes weather-photo-fade-fog {
+  from { opacity: .48; filter: blur(3px) brightness(.92); }
+  to   { opacity: 1; filter: blur(0) brightness(1); }
+}
+
+@keyframes weather-photo-fade-drizzle {
+  from { opacity: .58; }
+  to   { opacity: 1; }
+}
+
+@keyframes weather-photo-fade-rain {
+  from { opacity: .52; }
+  to   { opacity: 1; }
+}
+
+@keyframes weather-photo-fade-snow {
+  from { opacity: .55; filter: brightness(1.08) blur(2px); }
+  to   { opacity: 1; filter: brightness(1) blur(0); }
+}
+
+@keyframes weather-photo-fade-thunder {
+  from { opacity: .48; filter: brightness(.82); }
+  to   { opacity: 1; filter: brightness(1); }
+}
+
+/* Malam tetap gelap, transisinya tidak mendadak */
+.weather-app.weather-time-night::before {
+  transition: filter 1.6s ease !important;
+}
+
+.weather-app.weather-time-day::before {
+  transition: filter 1.6s ease !important;
+}
+
+/* Jangan jalankan animasi transisi bila pengguna mengurangi gerakan */
+@media (prefers-reduced-motion: reduce) {
+  .weather-app::before,
+  .weather-app::after,
+  .weather-app.weather-condition-clear::before,
+  .weather-app.weather-condition-cloudy::before,
+  .weather-app.weather-condition-fog::before,
+  .weather-app.weather-condition-drizzle::before,
+  .weather-app.weather-condition-rain::before,
+  .weather-app.weather-condition-snow::before,
+  .weather-app.weather-condition-thunder::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+/* PERBAIKAN LAYOUT PENGATURAN - versi lebih kuat */
+.settings-page {
+  width: 100%;
+  min-width: 0;
+}
+
+.settings-page .settings-card {
+  width: 100%;
+  min-width: 0;
+  overflow: visible;
+}
+
+.settings-page .settings-card .setting-item {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(max-content, auto);
+  align-items: center !important;
+  column-gap: 20px;
+  width: 100%;
+  min-width: 0;
+  padding-right: 18px;
+}
+
+.settings-page .settings-card .setting-description {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  width: 100%;
+}
+
+.settings-page .settings-card .setting-description > div:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.settings-page .settings-card .setting-item > .source-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  justify-self: end;
+  width: max-content;
+  max-width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: visible;
+  padding: 5px 8px;
+  text-align: right;
+}
+
+.settings-page .settings-card .source-dot {
+  flex: 0 0 8px;
+}
+
+/* Jaga jarak tombol tema di kolom kanan */
+.settings-page .settings-card .setting-theme-options {
+  justify-self: end;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+/* Tampilan layar kecil: status turun ke baris berikutnya */
+@media (max-width: 700px) {
+  .settings-page .settings-card .setting-item {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 13px;
+    padding-right: 0;
+  }
+
+  .settings-page .settings-card .setting-item > .source-status {
+    justify-self: end;
+    max-width: 100%;
+  }
+
+  .settings-page .settings-card .setting-theme-options {
+    justify-self: stretch;
+    width: 100%;
+  }
+}
+/* SIDEBAR TETAP DI KIRI, HANYA KONTEN KANAN YANG SCROLL */
+@media (min-width: 701px) {
+  .weather-app {
+    grid-template-columns: 255px minmax(0, 1fr);
+  }
+
+  .weather-app .sidebar {
+    position: fixed !important;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 255px;
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    z-index: 20;
+  }
+
+  .weather-app .main-content {
+    grid-column: 2;
+    min-width: 0;
+  }
+}
+
+@media (min-width: 701px) and (max-width: 1050px) {
+  .weather-app {
+    grid-template-columns: 215px minmax(0, 1fr);
+  }
+
+  .weather-app .sidebar {
+    width: 215px;
+  }
+}
+
+/* Navigasi bawah pada HP tetap memakai perilaku mobile sebelumnya */
+@media (max-width: 700px) {
+  .weather-app .sidebar {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+}
+/* PERBAIKAN TAMPILAN MOBILE WEATHERPRO */
+@media (max-width: 700px) {
+  html,
+  body,
+  #root {
+    width: 100%;
+    min-width: 320px;
+    overflow-x: hidden;
+  }
+
+  .weather-app {
+    display: block;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-bottom: 0;
+  }
+
+  /* Beri ruang agar navigasi bawah tidak menutupi isi halaman */
+  .weather-app .main-content {
+    width: 100%;
+    min-width: 0;
+    padding: 16px 12px calc(115px + env(safe-area-inset-bottom));
+    overflow-x: clip;
+  }
+
+  .weather-app .sidebar {
+    position: fixed;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1000;
+    width: 100%;
+    height: auto;
+    min-height: 64px;
+    padding: 7px 4px calc(7px + env(safe-area-inset-bottom));
+    overflow: visible;
+    background: rgba(5, 17, 32, 0.98);
+    border-top: 1px solid rgba(130, 180, 230, 0.22);
+    border-right: 0;
+    backdrop-filter: blur(18px);
+  }
+
+  .weather-app .brand,
+  .weather-app .sidebar-label,
+  .weather-app .sidebar-bottom {
     display: none;
+  }
+
+  .weather-app .nav-list {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: space-around;
+    gap: 2px;
+    width: 100%;
+    margin: 0;
+  }
+
+  .weather-app .nav-item {
+    display: flex;
+    flex: 1 1 20%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 20%;
+    min-width: 0;
+    min-height: 50px;
+    padding: 5px 1px;
+    border-radius: 10px;
+    font-size: 9px;
+    line-height: 1.15;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .weather-app .nav-icon {
+    width: auto;
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  .weather-app .page-content,
+  .weather-app .map-page,
+  .weather-app .alerts-page {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .weather-app .topbar {
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .weather-app .topbar-left,
+  .weather-app .topbar-right {
+    min-width: 0;
+  }
+
+  .weather-app .top-search {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .weather-app .current-weather {
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .weather-app .current-copy {
+    min-width: 0;
+  }
+
+  .weather-app .temperature {
+    font-size: clamp(54px, 16vw, 70px);
+  }
+
+  .weather-app .weather-symbol {
+    min-width: 76px;
+  }
+
+  .weather-app .weather-symbol .weather-icon {
+    width: 76px;
+    height: 76px;
+  }
+
+  .weather-app .glass,
+  .weather-app .forecast-panel,
+  .weather-app .alert-status-card,
+  .weather-app .map-location-card {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .weather-app .map-container {
+    max-width: 100%;
+  }
+
+  .weather-app .map-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .weather-app .metric-row {
+    grid-template-columns: 1fr;
+  }
+}
+/* WEATHERPRO - FINAL MOBILE RESPONSIVE OVERRIDE
+   Tempelkan di PALING BAWAH src/App.css.
+   Desktop (> 760px) tidak diubah. */
+@media (max-width: 760px) {
+  html,
+  body,
+  #root {
+    width: 100%;
+    min-width: 320px;
+    margin: 0;
+    overflow-x: hidden !important;
+  }
+
+  .weather-app {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 0 !important;
+    overflow-x: clip !important;
+  }
+
+  .weather-app .sidebar {
+    position: fixed !important;
+    inset: auto 0 0 0 !important;
+    z-index: 9999 !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 7px 4px calc(7px + env(safe-area-inset-bottom)) !important;
+    overflow: visible !important;
+    background: rgba(4, 17, 33, .97) !important;
+    border: 0 !important;
+    border-top: 1px solid rgba(130, 180, 230, .28) !important;
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, .22) !important;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  .weather-app .brand,
+  .weather-app .sidebar-label,
+  .weather-app .sidebar-bottom {
+    display: none !important;
+  }
+
+  .weather-app .nav-list {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    justify-content: space-around !important;
+    gap: 2px !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .weather-app .nav-item {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    width: 20% !important;
+    min-width: 0 !important;
+    min-height: 50px !important;
+    margin: 0 !important;
+    padding: 6px 1px !important;
+    font-size: clamp(8px, 2.4vw, 10px) !important;
+    line-height: 1.15 !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    border-radius: 9px !important;
+  }
+
+  .weather-app .nav-icon {
+    width: auto !important;
+    font-size: 18px !important;
+    line-height: 1 !important;
+  }
+
+  .weather-app .main-content {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 14px 12px calc(92px + env(safe-area-inset-bottom)) !important;
+    overflow-x: clip !important;
+  }
+
+  .weather-app .page-content,
+  .weather-app .map-page,
+  .weather-app .map-page-real,
+  .weather-app .alerts-page,
+  .weather-app .history-page,
+  .weather-app .settings-page {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .weather-app .topbar {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 10px !important;
+    width: 100% !important;
+    margin-bottom: 18px !important;
+    padding: 11px 12px !important;
+  }
+
+  .weather-app .topbar-left,
+  .weather-app .topbar-right {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .weather-app .topbar-left {
+    flex: 1 1 150px !important;
+  }
+
+  .weather-app .topbar-right {
+    flex: 0 1 auto !important;
+    gap: 7px !important;
+  }
+
+  .weather-app .top-search {
+    display: flex !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 14px 0 20px !important;
+  }
+
+  .weather-app .top-search input {
+    min-width: 0 !important;
+    width: 100% !important;
+    font-size: 13px !important;
+  }
+
+  .weather-app .top-search button {
+    flex: 0 0 auto !important;
+    padding: 10px 13px !important;
+  }
+
+  .weather-app .page-heading {
+    margin-bottom: 18px !important;
+  }
+
+  .weather-app .page-heading h1 {
+    font-size: clamp(22px, 6vw, 28px) !important;
+  }
+
+  .weather-app .current-weather,
+  .weather-app .current-weather.weather-photo-background {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 225px !important;
+    padding: 20px 15px !important;
+    background-size: cover !important;
+    background-position: center !important;
+  }
+
+  .weather-app .current-copy {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+
+  .weather-app .temperature {
+    font-size: clamp(52px, 15vw, 68px) !important;
+  }
+
+  .weather-app .temperature span {
+    font-size: 24px !important;
+  }
+
+  .weather-app .current-copy h2 {
+    font-size: 19px !important;
+  }
+
+  .weather-app .current-copy p {
+    font-size: 12px !important;
+  }
+
+  .weather-app .weather-symbol {
+    flex: 0 0 72px !important;
+    min-width: 72px !important;
+  }
+
+  .weather-app .weather-symbol .weather-icon {
+    width: 72px !important;
+    height: 72px !important;
+  }
+
+  .weather-app .metric-row,
+  .weather-app .alert-summary-grid {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+
+  .weather-app .metric-card,
+  .weather-app .forecast-panel,
+  .weather-app .alert-status-card,
+  .weather-app .rain-forecast-card,
+  .weather-app .settings-card,
+  .weather-app .history-card,
+  .weather-app .map-location-card {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    padding: 16px !important;
+  }
+
+  .weather-app .rain-hour-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 18px 12px !important;
+  }
+
+  .weather-app .map-heading {
+    align-items: flex-start !important;
+    flex-direction: column !important;
+  }
+
+  .weather-app .real-map-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .weather-app .real-map-container,
+  .weather-app .map-container {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 340px !important;
+  }
+
+  .weather-app .map-info-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .weather-app .settings-page .settings-card .setting-item {
+    grid-template-columns: minmax(0, 1fr) !important;
+    row-gap: 12px !important;
+    padding-right: 0 !important;
+  }
+
+  .weather-app .settings-page .settings-card .setting-item > .source-status {
+    justify-self: start !important;
+    max-width: 100% !important;
+  }
+
+  .weather-app .settings-page .settings-card .setting-theme-options {
+    justify-self: stretch !important;
+    width: 100% !important;
+  }
+
+  .weather-app .history-card {
+    align-items: flex-start !important;
+    flex-wrap: wrap !important;
+  }
+
+  .weather-app .day-item {
+    grid-template-columns: minmax(0, 1fr) 34px auto !important;
+    gap: 7px !important;
+  }
+
+  .weather-app .day-item .day-condition {
+    display: none !important;
+  }
+
+  .weather-app iframe {
+    max-width: 100% !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .weather-app .main-content {
+    padding-left: 9px !important;
+    padding-right: 9px !important;
+  }
+
+  .weather-app .weather-symbol {
+    flex-basis: 60px !important;
+    min-width: 60px !important;
+  }
+
+  .weather-app .weather-symbol .weather-icon {
+    width: 60px !important;
+    height: 60px !important;
+  }
+
+  .weather-app .nav-item {
+    font-size: 8px !important;
   }
 }

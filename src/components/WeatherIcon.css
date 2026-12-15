@@ -1,0 +1,135 @@
+.weather-icon {
+  display: block;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+/* Awan bergerak perlahan ke kiri-kanan dan naik-turun */
+.weather-icon .cloud-motion {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: weather-cloud-float 4.8s ease-in-out infinite;
+}
+
+/* Bayangan bergerak sedikit lebih pelan agar awan terasa melayang */
+.weather-icon .cloud-shadow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: weather-cloud-shadow 4.8s ease-in-out infinite;
+}
+
+@keyframes weather-cloud-float {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(2px, -2px);
+  }
+  50% {
+    transform: translate(4px, -5px);
+  }
+  75% {
+    transform: translate(1px, -2px);
+  }
+}
+
+@keyframes weather-cloud-shadow {
+  0%, 100% {
+    transform: scaleX(1);
+    opacity: .30;
+  }
+  50% {
+    transform: scaleX(.92);
+    opacity: .20;
+  }
+}
+
+/* Gerimis bergerak turun berulang */
+.weather-icon .rain-motion {
+  animation: weather-rain-fall 1.15s linear infinite;
+}
+
+@keyframes weather-rain-fall {
+  0% {
+    transform: translateY(-5px);
+    opacity: .55;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(5px);
+    opacity: .55;
+  }
+}
+
+/* Salju turun lebih lambat */
+.weather-icon .snow-motion {
+  animation: weather-snow-fall 2.8s ease-in-out infinite;
+}
+
+@keyframes weather-snow-fall {
+  0%, 100% {
+    transform: translate(0, -2px);
+  }
+  50% {
+    transform: translate(3px, 4px);
+  }
+}
+
+/* Kabut bergerak horizontal */
+.weather-icon .fog-motion {
+  animation: weather-fog-drift 5s ease-in-out infinite;
+}
+
+@keyframes weather-fog-drift {
+  0%, 100% {
+    transform: translateX(-3px);
+    opacity: .65;
+  }
+  50% {
+    transform: translateX(4px);
+    opacity: 1;
+  }
+}
+
+/* Kilat berkedip halus */
+.weather-icon .lightning-motion {
+  animation: weather-lightning 2.6s ease-in-out infinite;
+}
+
+@keyframes weather-lightning {
+  0%, 88%, 100% {
+    opacity: 1;
+  }
+  90%, 94% {
+    opacity: .35;
+  }
+}
+
+/* Cahaya matahari berdenyut pelan */
+.weather-icon .sun-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: weather-sun-pulse 3s ease-in-out infinite;
+}
+
+@keyframes weather-sun-pulse {
+  0%, 100% {
+    opacity: .16;
+    transform: scale(.96);
+  }
+  50% {
+    opacity: .30;
+    transform: scale(1.08);
+  }
+}
+
+/* Hormati pengaturan aksesibilitas pengguna yang mengurangi animasi */
+@media (prefers-reduced-motion: reduce) {
+  .weather-icon *,
+  .weather-icon *::before,
+  .weather-icon *::after {
+    animation: none !important;
+  }
+}
