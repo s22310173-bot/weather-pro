@@ -9,6 +9,11 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico'],
+
+      workbox: {
+        importScripts: ['/push-sw.js']
+      },
+
       manifest: {
         name: 'WeatherPro',
         short_name: 'WeatherPro',

@@ -7607,3 +7607,56 @@ input {
     width: 100%;
   }
 }
+/* WEATHERPRO - PENGATURAN NOTIFIKASI */
+.notification-setting .setting-description {
+  flex: 1;
+  min-width: 0;
+}
+
+.notification-setting .setting-control {
+  flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  .notification-setting {
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .notification-setting .setting-control {
+    margin-left: 48px;
+  }
+}
+/* WEATHERPRO - PUSAT NOTIFIKASI */
+.topbar { position: relative; }
+.notification-bell {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 42px; height: 42px; border: 1px solid var(--border, rgba(255,255,255,.16));
+  border-radius: 13px; background: var(--surface, rgba(255,255,255,.1));
+  color: inherit; font-size: 23px; cursor: pointer; transition: .2s ease;
+}
+.notification-bell:hover, .notification-bell.active { transform: translateY(-1px); border-color: var(--green, #18794e); }
+.notification-badge { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 4px; display: grid; place-items: center; border-radius: 20px; background: #e5484d; color: white; font-size: 10px; font-weight: 800; border: 2px solid var(--card, #10243a); }
+.notification-center { position: absolute; z-index: 30; top: 76px; right: 0; width: min(410px, calc(100vw - 32px)); max-height: min(570px, calc(100vh - 110px)); overflow: hidden; display: flex; flex-direction: column; border: 1px solid var(--border, rgba(255,255,255,.15)); border-radius: 20px; background: var(--card, #10243a); color: var(--text, #edf4ff); box-shadow: 0 22px 65px rgba(0,0,0,.28); }
+.notification-center-header { display: flex; justify-content: space-between; align-items: center; padding: 18px 20px 12px; }
+.notification-center-header h3 { margin: 0; font-size: 17px; }
+.notification-center-header p { margin: 4px 0 0; opacity: .65; font-size: 12px; }
+.notification-close { border: 0; background: transparent; color: inherit; font-size: 25px; cursor: pointer; }
+.notification-actions { display: flex; justify-content: space-between; padding: 0 20px 12px; }
+.notification-actions button { border: 0; background: transparent; color: var(--green, #43b581); font-size: 11px; font-weight: 700; cursor: pointer; }
+.notification-list { overflow-y: auto; padding: 0 10px 10px; }
+.notification-item { width: 100%; display: flex; align-items: flex-start; gap: 11px; padding: 13px 10px; border: 0; border-radius: 13px; background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.notification-item:hover { background: rgba(128,145,165,.12); }
+.notification-item.is-unread { background: rgba(56,145,108,.10); }
+.notification-item-icon { flex: 0 0 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; font-size: 18px; background: rgba(42,157,112,.16); }
+.notification-item-icon.storm { background: rgba(229,164,63,.18); }
+.notification-item-content { min-width: 0; display: grid; gap: 4px; }
+.notification-item-content strong { font-size: 13px; }
+.notification-item-content > span { font-size: 11px; line-height: 1.5; opacity: .78; }
+.notification-item-content small { font-size: 10px; opacity: .55; }
+.notification-unread-dot { flex: 0 0 7px; width: 7px; height: 7px; margin: 5px 2px 0 auto; border-radius: 50%; background: #39b982; }
+.notification-empty { padding: 34px 28px 38px; display: grid; justify-items: center; gap: 9px; text-align: center; }
+.notification-empty > span { font-size: 30px; opacity: .8; }
+.notification-empty strong { font-size: 14px; }
+.notification-empty p { max-width: 280px; margin: 0; font-size: 11px; line-height: 1.6; opacity: .65; }
+@media (max-width: 600px) { .notification-center { top: 68px; right: -4px; } .notification-bell { width: 38px; height: 38px; } }

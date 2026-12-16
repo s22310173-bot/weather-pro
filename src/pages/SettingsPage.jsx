@@ -3,7 +3,11 @@ export default function SettingsPage({
   setDarkMode,
   temperatureUnit,
   autoRefresh,
-  setAutoRefresh
+  setAutoRefresh,
+  notificationsEnabled = false,
+  notificationPermission = 'default',
+  onEnableNotifications,
+  onDisableNotifications
 }) {
   const changeTheme = (value) => {
     setDarkMode?.(value)
@@ -23,9 +27,17 @@ export default function SettingsPage({
       ? 'Fahrenheit (°F)'
       : 'Celsius (°C)'
 
+  const notificationStatus =
+    notificationPermission === 'unsupported'
+      ? 'Browser tidak mendukung notifikasi'
+      : notificationPermission === 'denied'
+        ? 'Izin diblokir di browser'
+        : notificationsEnabled && notificationPermission === 'granted'
+          ? 'Notifikasi aktif'
+          : 'Belum diaktifkan'
+
   return (
     <div className="settings-page">
-      {/* HEADER */}
       <section className="settings-heading">
         <div className="settings-heading-icon" aria-hidden="true">⚙️</div>
         <div>
@@ -35,18 +47,15 @@ export default function SettingsPage({
         </div>
       </section>
 
-      {/* APPLICATION SETTINGS */}
       <section className="settings-card">
         <div className="settings-card-heading">
           <div>
             <h3>WeatherPro</h3>
             <p>Personalisasi aplikasi cuaca kamu.</p>
           </div>
-
           <span className="settings-app-icon" aria-hidden="true">☀</span>
         </div>
 
-        {/* THEME */}
         <div className="setting-item">
           <div className="setting-description">
             <div className="setting-icon" aria-hidden="true">🎨</div>
@@ -55,7 +64,6 @@ export default function SettingsPage({
               <p>Pilih tema gelap atau terang.</p>
             </div>
           </div>
-
           <div className="setting-theme-options" aria-label="Pilihan tema">
             <button
               type="button"
@@ -67,7 +75,6 @@ export default function SettingsPage({
               Gelap
               {isDark && <span className="setting-check" aria-hidden="true">✓</span>}
             </button>
-
             <button
               type="button"
               className={`theme-option ${!isDark ? 'selected' : ''}`}
@@ -83,7 +90,6 @@ export default function SettingsPage({
 
         <div className="settings-divider" />
 
-        {/* TEMPERATURE UNIT */}
         <div className="setting-item">
           <div className="setting-description">
             <div className="setting-icon" aria-hidden="true">🌡️</div>
@@ -92,7 +98,6 @@ export default function SettingsPage({
               <p>Satuan suhu mengikuti negara lokasi yang dipilih.</p>
             </div>
           </div>
-
           <div className="source-status">
             <span className="source-dot" />
             {temperatureLabel}
@@ -101,7 +106,6 @@ export default function SettingsPage({
 
         <div className="settings-divider" />
 
-        {/* AUTO REFRESH */}
         <div className="setting-item">
           <div className="setting-description">
             <div className="setting-icon" aria-hidden="true">🔄</div>
@@ -110,7 +114,6 @@ export default function SettingsPage({
               <p>Perbarui data cuaca setiap 10 menit.</p>
             </div>
           </div>
-
           <button
             type="button"
             className={`setting-toggle ${isAutoRefresh ? 'enabled' : ''}`}
@@ -125,7 +128,36 @@ export default function SettingsPage({
 
         <div className="settings-divider" />
 
-        {/* DATA SOURCE */}
+        <div className="setting-item notification-setting">
+          <div className="setting-description">
+            <div className="setting-icon" aria-hidden="true">🔔</div>
+            <div>
+              <h4>Notifikasi cuaca</h4>
+              <p>{notificationStatus}. Peringatan muncul saat WeatherPro sedang berjalan.</p>
+            </div>
+          </div>
+          {notificationsEnabled && notificationPermission === 'granted' ? (
+            <button
+              type="button"
+              className="setting-control"
+              onClick={onDisableNotifications}
+            >
+              Nonaktifkan
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="setting-control"
+              onClick={onEnableNotifications}
+              disabled={notificationPermission === 'unsupported' || notificationPermission === 'denied'}
+            >
+              Aktifkan
+            </button>
+          )}
+        </div>
+
+        <div className="settings-divider" />
+
         <div className="setting-item source-setting">
           <div className="setting-description">
             <div className="setting-icon" aria-hidden="true">🌐</div>
@@ -134,7 +166,6 @@ export default function SettingsPage({
               <p>Informasi prakiraan cuaca.</p>
             </div>
           </div>
-
           <div className="source-status">
             <span className="source-dot" />
             Open-Meteo
@@ -142,22 +173,17 @@ export default function SettingsPage({
         </div>
       </section>
 
-      {/* INFORMATION */}
       <section className="settings-information">
         <div className="information-icon" aria-hidden="true">ℹ️</div>
-
         <div>
           <h3>Tentang WeatherPro</h3>
           <p>
             WeatherPro menggunakan data prakiraan dari Open-Meteo.
-            Data cuaca dapat berubah sesuai pembaruan penyedia.
+            Notifikasi merupakan informasi otomatis berdasarkan prakiraan,
+            bukan peringatan resmi BMKG. Notifikasi ini tidak berjalan
+            ketika aplikasi ditutup.
           </p>
-
-          <a
-            href="https://open-meteo.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">
             Kunjungi Open-Meteo ↗
           </a>
         </div>

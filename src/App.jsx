@@ -24,6 +24,22 @@ import AlertsPage from './pages/AlertsPage'
 import HistoryPage from './pages/HistoryPage'
 import SettingsPage from './pages/SettingsPage'
 
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4)
+  const base64 = (base64String + padding)
+    .replace(/-/g, '+')
+    .replace(/_/g, '/')
+
+  const rawData = window.atob(base64)
+  const output = new Uint8Array(rawData.length)
+
+  for (let i = 0; i < rawData.length; i++) {
+    output[i] = rawData.charCodeAt(i)
+  }
+
+  return output
+}
+
 const NAV_ITEMS = [
   { id: 'home', label: 'Beranda', icon: '⌂' },
   { id: 'map', label: 'Peta Cuaca', icon: '◈' },
@@ -112,6 +128,24 @@ export default function App() {
     return localStorage.getItem('weather-auto-refresh') !== 'false'
   })
 
+  const [notificationsEnabled, setNotificationsEnabled] = useState(() => {
+    return localStorage.getItem('weather-notifications') === 'true'
+  })
+
+  const [notificationPermission, setNotificationPermission] = useState(() => {
+    return 'Notification' in window ? Notification.permission : 'unsupported'
+  })
+
+  const [notificationPanelOpen, setNotificationPanelOpen] = useState(false)
+  const [weatherNotifications, setWeatherNotifications] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('weather-notification-center') || '[]')
+      return Array.isArray(saved) ? saved : []
+    } catch {
+      return []
+    }
+  })
+
   const [lastUpdated, setLastUpdated] = useState(null)
   const [currentTime, setCurrentTime] = useState(() => new Date())
 
@@ -141,6 +175,10 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('weather-auto-refresh', String(autoRefresh))
   }, [autoRefresh])
+
+  useEffect(() => {
+    localStorage.setItem('weather-notifications', String(notificationsEnabled))
+  }, [notificationsEnabled])
 
   const [history, setHistory] = useState(() => {
     try {
@@ -338,6 +376,171 @@ export default function App() {
   const current = weather?.current
   const daily = weather?.daily
 
+  const enableWeatherNotifications = useCallback(async () => {
+    try {
+      if (!('Notification' in window)) {
+        setNotificationPermission('unsupported')
+        setNotificationsEnabled(false)
+        throw new Error('Browser ini tidak mendukung notifikasi.')
+      }
+
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+        throw new Error('Browser tidak mendukung Web Push.')
+      }
+
+      const publicKey = import.meta.env.VITE_VAPID_PUBLIC_KEY
+      if (!publicKey) {
+        throw new Error('VAPID Public Key belum tersedia. Periksa file .env.local.')
+      }
+
+      const permission = await Notification.requestPermission()
+      setNotificationPermission(permission)
+
+      if (permission !== 'granted') {
+        setNotificationsEnabled(false)
+        throw new Error('Izin notifikasi belum diberikan. Izinkan notifikasi di browser.')
+      }
+
+      const registration = await navigator.serviceWorker.ready
+      let subscription = await registration.pushManager.getSubscription()
+
+      if (!subscription) {
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(publicKey)
+        })
+      }
+
+      const response = await fetch('/api/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          subscription,
+          location: {
+            latitude: location.latitude,
+            longitude: location.longitude,
+            name: location.name
+          }
+        })
+      })
+      const result = await response.json().catch(() => ({}))
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || 'Gagal menyimpan langganan notifikasi ke server.')
+      }
+
+      setNotificationsEnabled(true)
+      localStorage.setItem('weather-notifications', 'true')
+      alert('Notifikasi WeatherPro berhasil diaktifkan.')
+    } catch (err) {
+      console.error('Web Push error:', err)
+      setNotificationsEnabled(false)
+      localStorage.setItem('weather-notifications', 'false')
+      alert(err.message || 'Gagal mengaktifkan notifikasi.')
+    }
+  }, [location])
+
+  const disableWeatherNotifications = useCallback(async () => {
+    try {
+      if ('serviceWorker' in navigator) {
+        const registration = await navigator.serviceWorker.ready
+        const subscription = await registration.pushManager.getSubscription()
+        if (subscription) await subscription.unsubscribe()
+      }
+    } catch (err) {
+      console.error('Gagal menonaktifkan subscription:', err)
+    } finally {
+      setNotificationsEnabled(false)
+      localStorage.setItem('weather-notifications', 'false')
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!weather?.current || !location) return
+
+    const weatherCode = Number(weather.current.weather_code)
+    const rainChance = hourlyForecast.length
+      ? Math.max(...hourlyForecast.map((item) => Number(item.rain) || 0))
+      : 0
+
+    let alertType = ''
+    let title = ''
+    let message = ''
+
+    if ([95, 96, 99].includes(weatherCode)) {
+      alertType = 'thunderstorm'
+      title = 'Peringatan Badai Petir'
+      message = `Data cuaca menunjukkan badai petir di ${location.name}. Hindari area terbuka dan cari tempat berlindung.`
+    } else if ([65, 67, 82].includes(weatherCode) || rainChance >= 80) {
+      alertType = 'heavy-rain'
+      title = 'Potensi Hujan Tinggi'
+      message = `Peluang hujan tertinggi mencapai ${rainChance}% di ${location.name} dalam 8 jam ke depan.`
+    }
+
+    const storageKey = 'weather-last-notification-event'
+
+    if (!alertType) {
+      localStorage.removeItem(storageKey)
+      return
+    }
+
+    const eventKey = `${location.latitude}-${location.longitude}-${alertType}`
+    if (localStorage.getItem(storageKey) === eventKey) return
+
+    const entry = {
+      id: `${eventKey}-${Date.now()}`,
+      eventKey,
+      type: alertType,
+      title,
+      message,
+      location: location.name || 'Lokasi Anda',
+      time: new Date().toISOString(),
+      read: false
+    }
+
+    setWeatherNotifications((previous) => {
+      const updated = [entry, ...previous.filter((item) => item.eventKey !== eventKey)].slice(0, 30)
+      localStorage.setItem('weather-notification-center', JSON.stringify(updated))
+      return updated
+    })
+    localStorage.setItem(storageKey, eventKey)
+
+    if (notificationsEnabled && notificationPermission === 'granted') {
+      navigator.serviceWorker.ready
+        .then((registration) => registration.showNotification(title, {
+          body: message,
+          tag: eventKey,
+          icon: '/weather-icon-192.png',
+          badge: '/weather-icon-192.png',
+          data: { url: '/?page=alerts' }
+        }))
+        .catch((err) => {
+          console.error('Failed to show system notification:', err)
+        })
+    }
+  }, [weather, hourlyForecast, location, notificationsEnabled, notificationPermission])
+
+  useEffect(() => {
+    localStorage.setItem('weather-notification-center', JSON.stringify(weatherNotifications))
+  }, [weatherNotifications])
+
+  const unreadNotificationCount = weatherNotifications.filter((item) => !item.read).length
+
+  const markAllNotificationsRead = () => {
+    setWeatherNotifications((previous) => previous.map((item) => ({ ...item, read: true })))
+  }
+
+  const clearWeatherNotifications = () => {
+    setWeatherNotifications([])
+    localStorage.removeItem('weather-notification-center')
+  }
+
+  const openWeatherNotification = (item) => {
+    setWeatherNotifications((previous) => previous.map((notice) => notice.id === item.id ? { ...notice, read: true } : notice))
+    setNotificationPanelOpen(false)
+    setActivePage('alerts')
+  }
+
   const pageProps = {
     location,
     current,
@@ -354,6 +557,10 @@ export default function App() {
     temperatureUnit,
     autoRefresh,
     setAutoRefresh,
+    notificationsEnabled,
+    notificationPermission,
+    onEnableNotifications: enableWeatherNotifications,
+    onDisableNotifications: disableWeatherNotifications,
     onOpenHistory,
     onClearHistory,
     onSearchCity
@@ -422,6 +629,18 @@ export default function App() {
           </div>
 
           <div className="topbar-right">
+            <button
+              type="button"
+              className={`notification-bell ${notificationPanelOpen ? 'active' : ''}`}
+              onClick={() => setNotificationPanelOpen((open) => !open)}
+              aria-label={`Notifikasi${unreadNotificationCount ? `, ${unreadNotificationCount} belum dibaca` : ''}`}
+              aria-expanded={notificationPanelOpen}
+              title="Notifikasi WeatherPro"
+            >
+              <span aria-hidden="true">🔔</span>
+              {unreadNotificationCount > 0 && <span className="notification-badge">{unreadNotificationCount > 9 ? '9+' : unreadNotificationCount}</span>}
+            </button>
+
             <span className="time-of-day-icon" title="Kondisi waktu lokal">
               {timeIcon}
             </span>
@@ -453,6 +672,45 @@ export default function App() {
             </button>
           </div>
         </header>
+
+        {notificationPanelOpen && (
+          <section className="notification-center" aria-label="Pusat notifikasi">
+            <div className="notification-center-header">
+              <div>
+                <h3>Notifikasi</h3>
+                <p>{unreadNotificationCount ? `${unreadNotificationCount} belum dibaca` : 'Semua sudah dibaca'}</p>
+              </div>
+              <button type="button" className="notification-close" onClick={() => setNotificationPanelOpen(false)} aria-label="Tutup">×</button>
+            </div>
+            {weatherNotifications.length > 0 ? (
+              <>
+                <div className="notification-actions">
+                  <button type="button" onClick={markAllNotificationsRead}>Tandai semua dibaca</button>
+                  <button type="button" onClick={clearWeatherNotifications}>Hapus semua</button>
+                </div>
+                <div className="notification-list">
+                  {weatherNotifications.map((item) => (
+                    <button type="button" key={item.id} className={`notification-item ${item.read ? 'is-read' : 'is-unread'}`} onClick={() => openWeatherNotification(item)}>
+                      <span className={`notification-item-icon ${item.type === 'thunderstorm' ? 'storm' : 'rain'}`}>{item.type === 'thunderstorm' ? '⚡' : '🌧️'}</span>
+                      <span className="notification-item-content">
+                        <strong>{item.title}</strong>
+                        <span>{item.message}</span>
+                        <small>{item.location} · {new Date(item.time).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })}</small>
+                      </span>
+                      {!item.read && <span className="notification-unread-dot" />}
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div className="notification-empty">
+                <span aria-hidden="true">🔔</span>
+                <strong>Belum ada notifikasi</strong>
+                <p>WeatherPro akan menampilkan peringatan saat terdeteksi potensi hujan lebat atau badai petir.</p>
+              </div>
+            )}
+          </section>
+        )}
 
         <form className="search-form top-search" onSubmit={onSearchCity}>
           <span className="search-icon">⌕</span>
