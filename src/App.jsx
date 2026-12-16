@@ -376,12 +376,11 @@ export default function App() {
   const current = weather?.current
   const daily = weather?.daily
 
-  const enableWeatherNotifications = useCallback(async () => {
+  // Mendaftarkan subscription ke server untuk lokasi yang sedang dipilih.
+  const registerWeatherSubscription = useCallback(async (showMessage = false) => {
     try {
-      if (!('Notification' in window)) {
-        setNotificationPermission('unsupported')
-        setNotificationsEnabled(false)
-        throw new Error('Browser ini tidak mendukung notifikasi.')
+      if (!('Notification' in window) || Notification.permission !== 'granted') {
+        return false
       }
 
       if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
@@ -390,15 +389,13 @@ export default function App() {
 
       const publicKey = import.meta.env.VITE_VAPID_PUBLIC_KEY
       if (!publicKey) {
-        throw new Error('VAPID Public Key belum tersedia. Periksa file .env.local.')
+        throw new Error('VAPID Public Key belum tersedia. Periksa konfigurasi Vercel.')
       }
 
-      const permission = await Notification.requestPermission()
-      setNotificationPermission(permission)
-
-      if (permission !== 'granted') {
-        setNotificationsEnabled(false)
-        throw new Error('Izin notifikasi belum diberikan. Izinkan notifikasi di browser.')
+      const latitude = Number(location?.latitude)
+      const longitude = Number(location?.longitude)
+      if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+        return false
       }
 
       const registration = await navigator.serviceWorker.ready
@@ -417,28 +414,81 @@ export default function App() {
         body: JSON.stringify({
           subscription,
           location: {
-            latitude: location.latitude,
-            longitude: location.longitude,
-            name: location.name
+            latitude,
+            longitude,
+            name: location.name || 'Lokasi Anda'
           }
         })
       })
-      const result = await response.json().catch(() => ({}))
 
+      const result = await response.json().catch(() => ({}))
       if (!response.ok || !result.success) {
-        throw new Error(result.message || 'Gagal menyimpan langganan notifikasi ke server.')
+        throw new Error(result.message || 'Gagal menyimpan subscription ke server.')
       }
 
       setNotificationsEnabled(true)
       localStorage.setItem('weather-notifications', 'true')
-      alert('Notifikasi WeatherPro berhasil diaktifkan.')
+      return true
     } catch (err) {
-      console.error('Web Push error:', err)
+      console.error('Web Push registration error:', err)
       setNotificationsEnabled(false)
       localStorage.setItem('weather-notifications', 'false')
-      alert(err.message || 'Gagal mengaktifkan notifikasi.')
+      if (showMessage) alert(err.message || 'Gagal mengaktifkan notifikasi.')
+      return false
     }
   }, [location])
+
+  // Tombol ini meminta izin hanya setelah tindakan langsung dari pengguna.
+  const enableWeatherNotifications = useCallback(async () => {
+    try {
+      if (!('Notification' in window)) {
+        setNotificationPermission('unsupported')
+        throw new Error('Browser ini tidak mendukung notifikasi.')
+      }
+
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+        throw new Error('Browser tidak mendukung Web Push.')
+      }
+
+      const permission = await Notification.requestPermission()
+      setNotificationPermission(permission)
+
+      if (permission !== 'granted') {
+        setNotificationsEnabled(false)
+        localStorage.setItem('weather-notifications', 'false')
+        if (permission === 'denied') {
+          throw new Error('Izin notifikasi diblokir. Ubah izin situs melalui pengaturan browser.')
+        }
+        return
+      }
+
+      const registered = await registerWeatherSubscription(true)
+      if (registered) alert('Notifikasi WeatherPro berhasil diaktifkan.')
+    } catch (err) {
+      console.error('Web Push error:', err)
+      alert(err.message || 'Gagal mengaktifkan notifikasi.')
+    }
+  }, [registerWeatherSubscription])
+
+  // Jika izin sudah pernah diberikan, daftarkan/perbarui subscription otomatis.
+  // Berjalan lagi saat lokasi berubah agar koordinat terbaru tersimpan di server.
+  useEffect(() => {
+    if (!('Notification' in window)) return
+
+    const permission = Notification.permission
+    setNotificationPermission(permission)
+
+    const userDisabledNotifications = localStorage.getItem('weather-notifications') === 'false'
+
+    if (
+      permission === 'granted' &&
+      !userDisabledNotifications &&
+      location?.latitude != null &&
+      location?.longitude != null
+    ) {
+      registerWeatherSubscription(false)
+    }
+  }, [location, registerWeatherSubscription])
 
   const disableWeatherNotifications = useCallback(async () => {
     try {
