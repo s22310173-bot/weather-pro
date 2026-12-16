@@ -7470,3 +7470,140 @@ input {
     font-size: 8px !important;
   }
 }
+
+/* WEATHERPRO PAPUA ALERT - COMPACT DESIGN */
+
+.alert-status-compact {
+  padding: 26px 30px !important;
+  min-height: auto !important;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.alert-compact-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.alert-status-compact .alert-status-top {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.alert-status-compact .alert-status-top h2 {
+  margin: 7px 0 0;
+  font-size: clamp(20px, 2.5vw, 28px);
+}
+
+.alert-risk-pill {
+  padding: 9px 15px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 700;
+  background: rgba(255,255,255,.15);
+  border: 1px solid rgba(255,255,255,.2);
+  white-space: nowrap;
+}
+
+.alert-compact-message {
+  margin: 0 !important;
+  max-width: 750px;
+  line-height: 1.6;
+  opacity: .9;
+}
+
+.alert-compact-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 25px;
+  flex-wrap: wrap;
+  margin-top: 5px;
+}
+
+.alert-probability-compact {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.alert-probability-compact strong {
+  font-size: clamp(38px, 5vw, 52px);
+  line-height: 1;
+}
+
+.alert-probability-compact div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.alert-probability-compact span {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.alert-probability-compact small {
+  opacity: .75;
+  font-size: 12px;
+}
+
+.alert-compact-meter {
+  width: min(300px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.alert-compact-meter-track {
+  height: 9px;
+  border-radius: 20px;
+  background: rgba(255,255,255,.2);
+  overflow: hidden;
+}
+
+.alert-compact-meter-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: #fff;
+  transition: width .4s ease;
+}
+
+.alert-compact-meter span {
+  font-size: 12px;
+  opacity: .8;
+}
+
+@media (max-width: 600px) {
+  .alert-status-compact {
+    padding: 20px !important;
+  }
+
+  .alert-compact-header {
+    align-items: flex-start;
+  }
+
+  .alert-status-compact .alert-status-icon {
+    flex-shrink: 0;
+  }
+
+  .alert-risk-pill {
+    font-size: 11px;
+    padding: 7px 11px;
+  }
+
+  .alert-compact-bottom {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .alert-compact-meter {
+    width: 100%;
+  }
+}
