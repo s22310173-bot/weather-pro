@@ -1,5 +1,7 @@
 
-import webpush from 'web-push'
+import * as webpushModule from 'web-push'
+
+const webpush = webpushModule.default || webpushModule
 
 const ALERT_COOLDOWN_HOURS = 6
 
@@ -27,13 +29,17 @@ async function deleteSubscription(supabaseUrl, serviceRoleKey, endpoint) {
   const url = new URL('/rest/v1/push_subscriptions', supabaseUrl)
   url.searchParams.set('endpoint', `eq.${endpoint}`)
 
-  await fetch(url, {
+  const response = await fetch(url, {
     method: 'DELETE',
     headers: {
       apikey: serviceRoleKey,
       Authorization: `Bearer ${serviceRoleKey}`
     }
   })
+
+  if (!response.ok) {
+    throw new Error('Gagal menghapus subscription yang tidak valid')
+  }
 }
 
 async function checkWeather(latitude, longitude) {
@@ -60,12 +66,27 @@ async function checkWeather(latitude, longitude) {
 function detectAlert(weather, locationName) {
   const weatherCode = Number(weather?.current?.weather_code)
 
-  const rainProbabilities =
-    weather?.hourly?.precipitation_probability || []
+  const hourly = weather?.hourly || {}
+  const times = hourly.time || []
+  const probabilities = hourly.precipitation_probability || []
+
+  const currentHour = weather?.current?.time
+    ? new Date(weather.current.time).getTime()
+    : Date.now()
+
+  const nextEightHours = probabilities.filter((value, index) => {
+    const forecastTime = new Date(times[index]).getTime()
+
+    return (
+      Number.isFinite(forecastTime) &&
+      forecastTime >= currentHour &&
+      forecastTime <= currentHour + 8 * 60 * 60 * 1000
+    )
+  })
 
   const rainChance = Math.max(
     0,
-    ...rainProbabilities.slice(0, 8).map(Number).filter(Number.isFinite)
+    ...nextEightHours.map(Number).filter(Number.isFinite)
   )
 
   if ([95, 96, 99].includes(weatherCode)) {
@@ -113,6 +134,8 @@ export default async function handler(req, res) {
       !VAPID_SUBJECT ||
       !CRON_SECRET
     ) {
+      console.error('Konfigurasi environment server belum lengkap')
+
       return res.status(500).json({
         success: false,
         message: 'Konfigurasi server belum lengkap'
@@ -132,7 +155,6 @@ export default async function handler(req, res) {
       VAPID_PRIVATE_KEY
     )
 
-    // Ambil semua subscription yang memiliki koordinat lokasi
     const subscriptionsUrl = new URL(
       '/rest/v1/push_subscriptions',
       SUPABASE_URL
@@ -151,6 +173,8 @@ export default async function handler(req, res) {
     })
 
     if (!response.ok) {
+      console.error('Supabase error:', response.status)
+
       throw new Error('Gagal mengambil subscription dari Supabase')
     }
 
@@ -168,7 +192,11 @@ export default async function handler(req, res) {
 
         if (
           !Number.isFinite(latitude) ||
-          !Number.isFinite(longitude)
+          !Number.isFinite(longitude) ||
+          latitude < -90 ||
+          latitude > 90 ||
+          longitude < -180 ||
+          longitude > 180
         ) {
           skipped++
           continue
@@ -183,8 +211,6 @@ export default async function handler(req, res) {
           item.location_name || 'lokasi Anda'
         )
 
-        // Tidak ada peringatan: reset status agar kejadian
-        // yang muncul kembali nanti dapat diberitahukan.
         if (!alert) {
           if (item.last_alert_key) {
             await updateSubscription(
@@ -201,7 +227,6 @@ export default async function handler(req, res) {
           continue
         }
 
-        // Cegah notifikasi sama berulang dalam 6 jam.
         const lastAlertTime = item.last_alert_at
           ? new Date(item.last_alert_at).getTime()
           : 0
@@ -252,11 +277,18 @@ export default async function handler(req, res) {
         failed++
 
         if (error.statusCode === 404 || error.statusCode === 410) {
-          await deleteSubscription(
-            SUPABASE_URL,
-            SUPABASE_SERVICE_ROLE_KEY,
-            item.endpoint
-          )
+          try {
+            await deleteSubscription(
+              SUPABASE_URL,
+              SUPABASE_SERVICE_ROLE_KEY,
+              item.endpoint
+            )
+          } catch (deleteError) {
+            console.error(
+              'Gagal menghapus subscription:',
+              deleteError.message
+            )
+          }
         }
 
         console.error(
