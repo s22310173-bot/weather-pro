@@ -462,6 +462,8 @@ export default function App() {
         return
       }
 
+      // Pengguna menekan tombol secara sadar; hapus penanda nonaktif manual.
+      localStorage.removeItem('weather-notifications-disabled')
       const registered = await registerWeatherSubscription(true)
       if (registered) alert('Notifikasi WeatherPro berhasil diaktifkan.')
     } catch (err) {
@@ -478,7 +480,7 @@ export default function App() {
     const permission = Notification.permission
     setNotificationPermission(permission)
 
-    const userDisabledNotifications = localStorage.getItem('weather-notifications') === 'false'
+    const userDisabledNotifications = localStorage.getItem('weather-notifications-disabled') === 'true'
 
     if (
       permission === 'granted' &&
@@ -502,6 +504,7 @@ export default function App() {
     } finally {
       setNotificationsEnabled(false)
       localStorage.setItem('weather-notifications', 'false')
+      localStorage.setItem('weather-notifications-disabled', 'true')
     }
   }, [])
 
