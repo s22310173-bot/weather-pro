@@ -9,9 +9,12 @@ const ALERT_COOLDOWN_HOURS = 6
 // SUPABASE HELPERS
 // ==========================================
 
-function getSupabaseUrl(baseUrl, path) {
+function getSupabaseUrl(baseUrl, table) {
   const cleanBaseUrl = baseUrl.replace(/\/+$/, '')
-  return new URL(`${cleanBaseUrl}/rest/v1/${path}`)
+
+  return new URL(
+    `${cleanBaseUrl}/rest/v1/${table}`
+  )
 }
 
 function getSupabaseHeaders(serviceRoleKey, extra = {}) {
@@ -22,62 +25,9 @@ function getSupabaseHeaders(serviceRoleKey, extra = {}) {
   }
 }
 
-async function updateSubscription(
-  supabaseUrl,
-  serviceRoleKey,
-  endpoint,
-  data
-) {
-  const url = getSupabaseUrl(
-    supabaseUrl,
-    'push_subscriptions'
-  )
-
-  url.searchParams.set('endpoint', `eq.${endpoint}`)
-
-  const response = await fetch(url, {
-    method: 'PATCH',
-    headers: getSupabaseHeaders(serviceRoleKey, {
-      'Content-Type': 'application/json',
-      Prefer: 'return=minimal'
-    }),
-    body: JSON.stringify(data)
-  })
-
-  if (!response.ok) {
-    const details = await response.text()
-
-    throw new Error(
-      `Supabase update gagal: HTTP ${response.status} - ${details}`
-    )
-  }
-}
-
-async function deleteSubscription(
-  supabaseUrl,
-  serviceRoleKey,
-  endpoint
-) {
-  const url = getSupabaseUrl(
-    supabaseUrl,
-    'push_subscriptions'
-  )
-
-  url.searchParams.set('endpoint', `eq.${endpoint}`)
-
-  const response = await fetch(url, {
-    method: 'DELETE',
-    headers: getSupabaseHeaders(serviceRoleKey)
-  })
-
-  if (!response.ok) {
-    const details = await response.text()
-
-    throw new Error(
-      `Supabase delete gagal: HTTP ${response.status} - ${details}`
-    )
-  }
-}
+// ==========================================
+// GET SUBSCRIPTIONS
+// ==========================================
 
 async function getSubscriptions(
   supabaseUrl,
@@ -111,17 +61,103 @@ async function getSubscriptions(
     const details = await response.text()
 
     console.error(
-      'Supabase subscription error:',
+      'SUPABASE GET ERROR:',
+      JSON.stringify({
+        status: response.status,
+        statusText: response.statusText,
+        details
+      })
+    )
+
+    throw new Error(
+      `Supabase gagal mengambil subscription: HTTP ${response.status}. ${details}`
+    )
+  }
+
+  return response.json()
+}
+
+// ==========================================
+// UPDATE SUBSCRIPTION
+// ==========================================
+
+async function updateSubscription(
+  supabaseUrl,
+  serviceRoleKey,
+  endpoint,
+  data
+) {
+  const url = getSupabaseUrl(
+    supabaseUrl,
+    'push_subscriptions'
+  )
+
+  url.searchParams.set(
+    'endpoint',
+    `eq.${endpoint}`
+  )
+
+  const response = await fetch(url, {
+    method: 'PATCH',
+    headers: getSupabaseHeaders(serviceRoleKey, {
+      'Content-Type': 'application/json',
+      Prefer: 'return=minimal'
+    }),
+    body: JSON.stringify(data)
+  })
+
+  if (!response.ok) {
+    const details = await response.text()
+
+    console.error(
+      'SUPABASE UPDATE ERROR:',
       response.status,
       details
     )
 
     throw new Error(
-      `Gagal mengambil subscription dari Supabase: HTTP ${response.status}`
+      `Supabase update gagal: HTTP ${response.status} - ${details}`
     )
   }
+}
 
-  return response.json()
+// ==========================================
+// DELETE SUBSCRIPTION
+// ==========================================
+
+async function deleteSubscription(
+  supabaseUrl,
+  serviceRoleKey,
+  endpoint
+) {
+  const url = getSupabaseUrl(
+    supabaseUrl,
+    'push_subscriptions'
+  )
+
+  url.searchParams.set(
+    'endpoint',
+    `eq.${endpoint}`
+  )
+
+  const response = await fetch(url, {
+    method: 'DELETE',
+    headers: getSupabaseHeaders(serviceRoleKey)
+  })
+
+  if (!response.ok) {
+    const details = await response.text()
+
+    console.error(
+      'SUPABASE DELETE ERROR:',
+      response.status,
+      details
+    )
+
+    throw new Error(
+      `Supabase delete gagal: HTTP ${response.status} - ${details}`
+    )
+  }
 }
 
 // ==========================================
@@ -164,6 +200,7 @@ function detectAlert(weather, locationName) {
 
   const hourly = weather?.hourly || {}
   const times = hourly.time || []
+
   const probabilities =
     hourly.precipitation_probability || []
 
@@ -193,14 +230,18 @@ function detectAlert(weather, locationName) {
       .filter(Number.isFinite)
   )
 
+  // Badai petir
   if ([95, 96, 99].includes(weatherCode)) {
     return {
       key: 'thunderstorm',
       title: 'Peringatan Badai Petir',
-      body: `Badai petir terdeteksi di ${locationName}. Hindari area terbuka dan cari tempat berlindung.`
+      body:
+        `Badai petir terdeteksi di ${locationName}. ` +
+        'Hindari area terbuka dan cari tempat berlindung.'
     }
   }
 
+  // Hujan lebat atau potensi hujan tinggi
   if (
     [65, 67, 82].includes(weatherCode) ||
     rainChance >= 80
@@ -208,7 +249,9 @@ function detectAlert(weather, locationName) {
     return {
       key: 'heavy-rain',
       title: 'Potensi Hujan Lebat',
-      body: `Peluang hujan mencapai ${rainChance}% di ${locationName}. Siapkan perlindungan dari hujan.`
+      body:
+        `Peluang hujan mencapai ${rainChance}% di ${locationName}. ` +
+        'Siapkan perlindungan dari hujan.'
     }
   }
 
@@ -220,6 +263,7 @@ function detectAlert(weather, locationName) {
 // ==========================================
 
 export default async function handler(req, res) {
+  // Hanya menerima POST
   if (req.method !== 'POST') {
     return res.status(405).json({
       success: false,
@@ -237,22 +281,32 @@ export default async function handler(req, res) {
       CRON_SECRET
     } = process.env
 
-    // Periksa konfigurasi server
+    // ========================================
+    // VALIDASI ENVIRONMENT VARIABLES
+    // ========================================
+
     const missingVariables = []
 
-    if (!SUPABASE_URL) missingVariables.push('SUPABASE_URL')
+    if (!SUPABASE_URL) {
+      missingVariables.push('SUPABASE_URL')
+    }
+
     if (!SUPABASE_SERVICE_ROLE_KEY) {
       missingVariables.push('SUPABASE_SERVICE_ROLE_KEY')
     }
+
     if (!VAPID_PUBLIC_KEY) {
       missingVariables.push('VAPID_PUBLIC_KEY')
     }
+
     if (!VAPID_PRIVATE_KEY) {
       missingVariables.push('VAPID_PRIVATE_KEY')
     }
+
     if (!VAPID_SUBJECT) {
       missingVariables.push('VAPID_SUBJECT')
     }
+
     if (!CRON_SECRET) {
       missingVariables.push('CRON_SECRET')
     }
@@ -270,10 +324,38 @@ export default async function handler(req, res) {
       })
     }
 
-    // Verifikasi scheduler
+    // ========================================
+    // VALIDASI SUPABASE URL
+    // ========================================
+
+    let parsedSupabaseUrl
+
+    try {
+      parsedSupabaseUrl = new URL(SUPABASE_URL)
+    } catch {
+      throw new Error(
+        'SUPABASE_URL tidak valid. Gunakan URL dasar proyek Supabase.'
+      )
+    }
+
     if (
-      req.headers.authorization !==
-      `Bearer ${CRON_SECRET}`
+      parsedSupabaseUrl.protocol !== 'https:' ||
+      parsedSupabaseUrl.pathname !== '/'
+    ) {
+      throw new Error(
+        'SUPABASE_URL harus berupa URL dasar HTTPS tanpa /rest/v1/'
+      )
+    }
+
+    // ========================================
+    // VERIFIKASI CRON SECRET
+    // ========================================
+
+    const authorization =
+      req.headers.authorization
+
+    if (
+      authorization !== `Bearer ${CRON_SECRET}`
     ) {
       return res.status(401).json({
         success: false,
@@ -281,7 +363,10 @@ export default async function handler(req, res) {
       })
     }
 
-    // Validasi format VAPID Subject
+    // ========================================
+    // VALIDASI VAPID SUBJECT
+    // ========================================
+
     if (
       !VAPID_SUBJECT.startsWith('mailto:') &&
       !VAPID_SUBJECT.startsWith('https://')
@@ -291,30 +376,52 @@ export default async function handler(req, res) {
       )
     }
 
-    // Konfigurasi Web Push
+    // ========================================
+    // CONFIGURE WEB PUSH
+    // ========================================
+
     webpush.setVapidDetails(
       VAPID_SUBJECT,
       VAPID_PUBLIC_KEY,
       VAPID_PRIVATE_KEY
     )
 
-    // Ambil perangkat dari Supabase
+    // ========================================
+    // AMBIL SUBSCRIPTION DARI SUPABASE
+    // ========================================
+
+    console.log(
+      'Mengambil daftar perangkat dari Supabase...'
+    )
+
     const subscriptions = await getSubscriptions(
       SUPABASE_URL,
       SUPABASE_SERVICE_ROLE_KEY
     )
+
+    console.log(
+      `Jumlah perangkat ditemukan: ${subscriptions.length}`
+    )
+
+    // ========================================
+    // COUNTERS
+    // ========================================
 
     let checked = 0
     let sent = 0
     let skipped = 0
     let failed = 0
 
-    // Periksa setiap perangkat
+    // ========================================
+    // CHECK EACH DEVICE
+    // ========================================
+
     for (const item of subscriptions) {
       try {
         const latitude = Number(item.latitude)
         const longitude = Number(item.longitude)
 
+        // Validasi koordinat
         if (
           !Number.isFinite(latitude) ||
           !Number.isFinite(longitude) ||
@@ -329,17 +436,22 @@ export default async function handler(req, res) {
 
         checked++
 
+        // Ambil data cuaca
         const weather = await checkWeather(
           latitude,
           longitude
         )
 
+        // Deteksi peringatan
         const alert = detectAlert(
           weather,
           item.location_name || 'lokasi Anda'
         )
 
-        // Tidak ada peringatan cuaca
+        // ====================================
+        // TIDAK ADA PERINGATAN
+        // ====================================
+
         if (!alert) {
           if (item.last_alert_key) {
             await updateSubscription(
@@ -356,7 +468,10 @@ export default async function handler(req, res) {
           continue
         }
 
-        // Periksa cooldown 6 jam
+        // ====================================
+        // COOLDOWN 6 JAM
+        // ====================================
+
         const lastAlertTime = item.last_alert_at
           ? new Date(item.last_alert_at).getTime()
           : 0
@@ -378,7 +493,10 @@ export default async function handler(req, res) {
           continue
         }
 
-        // Siapkan subscription Web Push
+        // ====================================
+        // WEB PUSH SUBSCRIPTION
+        // ====================================
+
         const subscription = {
           endpoint: item.endpoint,
           keys: {
@@ -387,7 +505,10 @@ export default async function handler(req, res) {
           }
         }
 
-        // Kirim notifikasi
+        // ====================================
+        // SEND NOTIFICATION
+        // ====================================
+
         await webpush.sendNotification(
           subscription,
           JSON.stringify({
@@ -397,7 +518,10 @@ export default async function handler(req, res) {
           })
         )
 
-        // Simpan status peringatan
+        // ====================================
+        // UPDATE ALERT STATUS
+        // ====================================
+
         await updateSubscription(
           SUPABASE_URL,
           SUPABASE_SERVICE_ROLE_KEY,
@@ -409,10 +533,14 @@ export default async function handler(req, res) {
         )
 
         sent++
+
+        console.log(
+          `Notifikasi berhasil dikirim: ${item.location_name || 'lokasi Anda'}`
+        )
       } catch (error) {
         failed++
 
-        // Hapus subscription yang sudah tidak valid
+        // Hapus subscription yang tidak valid
         if (
           error.statusCode === 404 ||
           error.statusCode === 410
@@ -422,6 +550,10 @@ export default async function handler(req, res) {
               SUPABASE_URL,
               SUPABASE_SERVICE_ROLE_KEY,
               item.endpoint
+            )
+
+            console.log(
+              'Subscription tidak valid berhasil dihapus.'
             )
           } catch (deleteError) {
             console.error(
@@ -439,8 +571,15 @@ export default async function handler(req, res) {
       }
     }
 
+    // ========================================
+    // SUCCESS RESPONSE
+    // ========================================
+
+    console.log('Pemeriksaan cuaca selesai.')
+
     return res.status(200).json({
       success: true,
+      message: 'Pemeriksaan cuaca selesai',
       total: subscriptions.length,
       checked,
       sent,
