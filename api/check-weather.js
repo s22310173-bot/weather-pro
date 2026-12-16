@@ -1,20 +1,13 @@
-
 import * as webpushModule from 'web-push'
 
 const webpush = webpushModule.default || webpushModule
 
-const ALERT_COOLDOWN_HOURS = 6
-
-// ==========================================
-// SUPABASE HELPERS
-// ==========================================
+// Peringatan yang sama dapat dikirim ulang setelah 1 jam.
+const ALERT_COOLDOWN_HOURS = 1
 
 function getSupabaseUrl(baseUrl, table) {
   const cleanBaseUrl = baseUrl.replace(/\/+$/, '')
-
-  return new URL(
-    `${cleanBaseUrl}/rest/v1/${table}`
-  )
+  return new URL(`${cleanBaseUrl}/rest/v1/${table}`)
 }
 
 function getSupabaseHeaders(serviceRoleKey, extra = {}) {
@@ -25,18 +18,8 @@ function getSupabaseHeaders(serviceRoleKey, extra = {}) {
   }
 }
 
-// ==========================================
-// GET SUBSCRIPTIONS
-// ==========================================
-
-async function getSubscriptions(
-  supabaseUrl,
-  serviceRoleKey
-) {
-  const url = getSupabaseUrl(
-    supabaseUrl,
-    'push_subscriptions'
-  )
+async function getSubscriptions(supabaseUrl, serviceRoleKey) {
+  const url = getSupabaseUrl(supabaseUrl, 'push_subscriptions')
 
   url.searchParams.set(
     'select',
@@ -59,16 +42,7 @@ async function getSubscriptions(
 
   if (!response.ok) {
     const details = await response.text()
-
-    console.error(
-      'SUPABASE GET ERROR:',
-      JSON.stringify({
-        status: response.status,
-        statusText: response.statusText,
-        details
-      })
-    )
-
+    console.error('SUPABASE GET ERROR:', response.status, details)
     throw new Error(
       `Supabase gagal mengambil subscription: HTTP ${response.status}. ${details}`
     )
@@ -77,25 +51,14 @@ async function getSubscriptions(
   return response.json()
 }
 
-// ==========================================
-// UPDATE SUBSCRIPTION
-// ==========================================
-
 async function updateSubscription(
   supabaseUrl,
   serviceRoleKey,
   endpoint,
   data
 ) {
-  const url = getSupabaseUrl(
-    supabaseUrl,
-    'push_subscriptions'
-  )
-
-  url.searchParams.set(
-    'endpoint',
-    `eq.${endpoint}`
-  )
+  const url = getSupabaseUrl(supabaseUrl, 'push_subscriptions')
+  url.searchParams.set('endpoint', `eq.${endpoint}`)
 
   const response = await fetch(url, {
     method: 'PATCH',
@@ -108,37 +71,20 @@ async function updateSubscription(
 
   if (!response.ok) {
     const details = await response.text()
-
-    console.error(
-      'SUPABASE UPDATE ERROR:',
-      response.status,
-      details
-    )
-
+    console.error('SUPABASE UPDATE ERROR:', response.status, details)
     throw new Error(
       `Supabase update gagal: HTTP ${response.status} - ${details}`
     )
   }
 }
 
-// ==========================================
-// DELETE SUBSCRIPTION
-// ==========================================
-
 async function deleteSubscription(
   supabaseUrl,
   serviceRoleKey,
   endpoint
 ) {
-  const url = getSupabaseUrl(
-    supabaseUrl,
-    'push_subscriptions'
-  )
-
-  url.searchParams.set(
-    'endpoint',
-    `eq.${endpoint}`
-  )
+  const url = getSupabaseUrl(supabaseUrl, 'push_subscriptions')
+  url.searchParams.set('endpoint', `eq.${endpoint}`)
 
   const response = await fetch(url, {
     method: 'DELETE',
@@ -147,27 +93,15 @@ async function deleteSubscription(
 
   if (!response.ok) {
     const details = await response.text()
-
-    console.error(
-      'SUPABASE DELETE ERROR:',
-      response.status,
-      details
-    )
-
+    console.error('SUPABASE DELETE ERROR:', response.status, details)
     throw new Error(
       `Supabase delete gagal: HTTP ${response.status} - ${details}`
     )
   }
 }
 
-// ==========================================
-// WEATHER API
-// ==========================================
-
 async function checkWeather(latitude, longitude) {
-  const url = new URL(
-    'https://api.open-meteo.com/v1/forecast'
-  )
+  const url = new URL('https://api.open-meteo.com/v1/forecast')
 
   url.search = new URLSearchParams({
     latitude: String(latitude),
@@ -181,56 +115,37 @@ async function checkWeather(latitude, longitude) {
   const response = await fetch(url)
 
   if (!response.ok) {
-    throw new Error(
-      `Open-Meteo gagal: HTTP ${response.status}`
-    )
+    throw new Error(`Open-Meteo gagal: HTTP ${response.status}`)
   }
 
   return response.json()
 }
 
-// ==========================================
-// ALERT DETECTION
-// ==========================================
-
 function detectAlert(weather, locationName) {
-  const weatherCode = Number(
-    weather?.current?.weather_code
-  )
-
-  const hourly = weather?.hourly || {}
-  const times = hourly.time || []
-
+  const weatherCode = Number(weather?.current?.weather_code)
+  const times = weather?.hourly?.time || []
   const probabilities =
-    hourly.precipitation_probability || []
+    weather?.hourly?.precipitation_probability || []
 
   const currentHour = weather?.current?.time
     ? new Date(weather.current.time).getTime()
     : Date.now()
 
-  const nextEightHours = probabilities.filter(
-    (value, index) => {
-      const forecastTime = new Date(
-        times[index]
-      ).getTime()
+  const nextEightHours = probabilities.filter((value, index) => {
+    const forecastTime = new Date(times[index]).getTime()
 
-      return (
-        Number.isFinite(forecastTime) &&
-        forecastTime >= currentHour &&
-        forecastTime <=
-          currentHour + 8 * 60 * 60 * 1000
-      )
-    }
-  )
+    return (
+      Number.isFinite(forecastTime) &&
+      forecastTime >= currentHour &&
+      forecastTime <= currentHour + 8 * 60 * 60 * 1000
+    )
+  })
 
   const rainChance = Math.max(
     0,
-    ...nextEightHours
-      .map(Number)
-      .filter(Number.isFinite)
+    ...nextEightHours.map(Number).filter(Number.isFinite)
   )
 
-  // Badai petir
   if ([95, 96, 99].includes(weatherCode)) {
     return {
       key: 'thunderstorm',
@@ -241,11 +156,7 @@ function detectAlert(weather, locationName) {
     }
   }
 
-  // Hujan lebat atau potensi hujan tinggi
-  if (
-    [65, 67, 82].includes(weatherCode) ||
-    rainChance >= 80
-  ) {
+  if ([65, 67, 82].includes(weatherCode) || rainChance >= 80) {
     return {
       key: 'heavy-rain',
       title: 'Potensi Hujan Lebat',
@@ -258,12 +169,7 @@ function detectAlert(weather, locationName) {
   return null
 }
 
-// ==========================================
-// MAIN API HANDLER
-// ==========================================
-
 export default async function handler(req, res) {
-  // Hanya menerima POST
   if (req.method !== 'POST') {
     return res.status(405).json({
       success: false,
@@ -281,35 +187,18 @@ export default async function handler(req, res) {
       CRON_SECRET
     } = process.env
 
-    // ========================================
-    // VALIDASI ENVIRONMENT VARIABLES
-    // ========================================
-
-    const missingVariables = []
-
-    if (!SUPABASE_URL) {
-      missingVariables.push('SUPABASE_URL')
+    const requiredVariables = {
+      SUPABASE_URL,
+      SUPABASE_SERVICE_ROLE_KEY,
+      VAPID_PUBLIC_KEY,
+      VAPID_PRIVATE_KEY,
+      VAPID_SUBJECT,
+      CRON_SECRET
     }
 
-    if (!SUPABASE_SERVICE_ROLE_KEY) {
-      missingVariables.push('SUPABASE_SERVICE_ROLE_KEY')
-    }
-
-    if (!VAPID_PUBLIC_KEY) {
-      missingVariables.push('VAPID_PUBLIC_KEY')
-    }
-
-    if (!VAPID_PRIVATE_KEY) {
-      missingVariables.push('VAPID_PRIVATE_KEY')
-    }
-
-    if (!VAPID_SUBJECT) {
-      missingVariables.push('VAPID_SUBJECT')
-    }
-
-    if (!CRON_SECRET) {
-      missingVariables.push('CRON_SECRET')
-    }
+    const missingVariables = Object.entries(requiredVariables)
+      .filter(([, value]) => !value)
+      .map(([name]) => name)
 
     if (missingVariables.length > 0) {
       console.error(
@@ -323,10 +212,6 @@ export default async function handler(req, res) {
         missing: missingVariables
       })
     }
-
-    // ========================================
-    // VALIDASI SUPABASE URL
-    // ========================================
 
     let parsedSupabaseUrl
 
@@ -347,25 +232,12 @@ export default async function handler(req, res) {
       )
     }
 
-    // ========================================
-    // VERIFIKASI CRON SECRET
-    // ========================================
-
-    const authorization =
-      req.headers.authorization
-
-    if (
-      authorization !== `Bearer ${CRON_SECRET}`
-    ) {
+    if (req.headers.authorization !== `Bearer ${CRON_SECRET}`) {
       return res.status(401).json({
         success: false,
         message: 'Unauthorized'
       })
     }
-
-    // ========================================
-    // VALIDASI VAPID SUBJECT
-    // ========================================
 
     if (
       !VAPID_SUBJECT.startsWith('mailto:') &&
@@ -376,52 +248,31 @@ export default async function handler(req, res) {
       )
     }
 
-    // ========================================
-    // CONFIGURE WEB PUSH
-    // ========================================
-
     webpush.setVapidDetails(
       VAPID_SUBJECT,
       VAPID_PUBLIC_KEY,
       VAPID_PRIVATE_KEY
     )
 
-    // ========================================
-    // AMBIL SUBSCRIPTION DARI SUPABASE
-    // ========================================
-
-    console.log(
-      'Mengambil daftar perangkat dari Supabase...'
-    )
+    console.log('Mengambil daftar perangkat dari Supabase...')
 
     const subscriptions = await getSubscriptions(
       SUPABASE_URL,
       SUPABASE_SERVICE_ROLE_KEY
     )
 
-    console.log(
-      `Jumlah perangkat ditemukan: ${subscriptions.length}`
-    )
-
-    // ========================================
-    // COUNTERS
-    // ========================================
+    console.log(`Jumlah perangkat ditemukan: ${subscriptions.length}`)
 
     let checked = 0
     let sent = 0
     let skipped = 0
     let failed = 0
 
-    // ========================================
-    // CHECK EACH DEVICE
-    // ========================================
-
     for (const item of subscriptions) {
       try {
         const latitude = Number(item.latitude)
         const longitude = Number(item.longitude)
 
-        // Validasi koordinat
         if (
           !Number.isFinite(latitude) ||
           !Number.isFinite(longitude) ||
@@ -436,21 +287,11 @@ export default async function handler(req, res) {
 
         checked++
 
-        // Ambil data cuaca
-        const weather = await checkWeather(
-          latitude,
-          longitude
-        )
-
-        // Deteksi peringatan
+        const weather = await checkWeather(latitude, longitude)
         const alert = detectAlert(
           weather,
           item.location_name || 'lokasi Anda'
         )
-
-        // ====================================
-        // TIDAK ADA PERINGATAN
-        // ====================================
 
         if (!alert) {
           if (item.last_alert_key) {
@@ -468,34 +309,20 @@ export default async function handler(req, res) {
           continue
         }
 
-        // ====================================
-        // COOLDOWN 6 JAM
-        // ====================================
-
         const lastAlertTime = item.last_alert_at
           ? new Date(item.last_alert_at).getTime()
           : 0
 
         const cooldown =
-          ALERT_COOLDOWN_HOURS *
-          60 *
-          60 *
-          1000
+          ALERT_COOLDOWN_HOURS * 60 * 60 * 1000
 
-        const isSameAlert =
-          item.last_alert_key === alert.key
-
-        const isInCooldown =
-          Date.now() - lastAlertTime < cooldown
+        const isSameAlert = item.last_alert_key === alert.key
+        const isInCooldown = Date.now() - lastAlertTime < cooldown
 
         if (isSameAlert && isInCooldown) {
           skipped++
           continue
         }
-
-        // ====================================
-        // WEB PUSH SUBSCRIPTION
-        // ====================================
 
         const subscription = {
           endpoint: item.endpoint,
@@ -505,10 +332,6 @@ export default async function handler(req, res) {
           }
         }
 
-        // ====================================
-        // SEND NOTIFICATION
-        // ====================================
-
         await webpush.sendNotification(
           subscription,
           JSON.stringify({
@@ -517,10 +340,6 @@ export default async function handler(req, res) {
             url: '/?page=alerts'
           })
         )
-
-        // ====================================
-        // UPDATE ALERT STATUS
-        // ====================================
 
         await updateSubscription(
           SUPABASE_URL,
@@ -540,11 +359,7 @@ export default async function handler(req, res) {
       } catch (error) {
         failed++
 
-        // Hapus subscription yang tidak valid
-        if (
-          error.statusCode === 404 ||
-          error.statusCode === 410
-        ) {
+        if (error.statusCode === 404 || error.statusCode === 410) {
           try {
             await deleteSubscription(
               SUPABASE_URL,
@@ -552,9 +367,7 @@ export default async function handler(req, res) {
               item.endpoint
             )
 
-            console.log(
-              'Subscription tidak valid berhasil dihapus.'
-            )
+            console.log('Subscription tidak valid berhasil dihapus.')
           } catch (deleteError) {
             console.error(
               'Subscription cleanup error:',
@@ -571,10 +384,6 @@ export default async function handler(req, res) {
       }
     }
 
-    // ========================================
-    // SUCCESS RESPONSE
-    // ========================================
-
     console.log('Pemeriksaan cuaca selesai.')
 
     return res.status(200).json({
@@ -587,10 +396,7 @@ export default async function handler(req, res) {
       failed
     })
   } catch (error) {
-    console.error(
-      'Check weather error:',
-      error.message
-    )
+    console.error('Check weather error:', error.message)
 
     return res.status(500).json({
       success: false,
