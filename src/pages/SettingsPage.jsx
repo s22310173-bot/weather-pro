@@ -102,7 +102,7 @@ export default function SettingsPage({
             <div className="setting-icon" aria-hidden="true">🔄</div>
             <div>
               <h4>Pembaruan otomatis</h4>
-              <p>Perbarui data cuaca setiap 10 menit.</p>
+              <p>Perbarui data cuaca setiap 5 menit.</p>
             </div>
           </div>
 

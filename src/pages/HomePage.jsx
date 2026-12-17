@@ -405,30 +405,158 @@ export default function HomePage({
         </small>
       </section>
 
-      {/* PRAKIRAAN PER JAM */}
+      {/* PREDIKSI CUACA 24 JAM */}
       <section className="glass forecast-panel">
         <div className="panel-title">
-          <h3>◷ Prakiraan per Jam</h3>
-          <span>8 jam ke depan</span>
+          <h3>◷ Prediksi Cuaca 24 Jam</h3>
+          <span>{hourlyForecast.length} jam ke depan</span>
         </div>
 
-        <div className="hourly-list">
-          {hourlyForecast.map((item, index) => (
-            <div className="hour-item" key={item.time}>
-              <small>
-                {index === 0 ? 'Sekarang' : formatHour(item.time)}
-              </small>
+        {hourlyForecast.length > 0 ? (
+          <>
+            {/* GRAFIK SUHU */}
+            <div style={{ marginBottom: '22px' }}>
+              <div style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: '14px'
+              }}>
+                <strong>🌡️ Grafik Suhu Per Jam</strong>
+                <small style={{ opacity: 0.7 }}>Suhu {degree}</small>
+              </div>
 
-              <WeatherIcon code={item.code} size={38} />
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(24, minmax(34px, 1fr))',
+                gap: '7px',
+                overflowX: 'auto',
+                paddingBottom: '10px'
+              }}>
+                {hourlyForecast.map((item) => {
+                  const values = hourlyForecast
+                    .map(hour => Number(hour.temperature))
+                    .filter(Number.isFinite)
+                  const minTemp = values.length ? Math.min(...values) : 0
+                  const maxTemp = values.length ? Math.max(...values) : 1
+                  const range = maxTemp - minTemp || 1
+                  const temp = Number(item.temperature)
+                  const height = Number.isFinite(temp)
+                    ? 24 + ((temp - minTemp) / range) * 65
+                    : 24
 
-              <strong>
-                {Math.round(item.temperature)}°
-              </strong>
-
-              <em>💧 {item.rain ?? 0}%</em>
+                  return (
+                    <div key={item.time} style={{ minWidth: '34px', textAlign: 'center' }}>
+                      <strong style={{ display: 'block', fontSize: '11px', marginBottom: '7px' }}>
+                        {Number.isFinite(temp) ? `${Math.round(temp)}°` : '--'}
+                      </strong>
+                      <div style={{ height: '95px', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+                        <div style={{
+                          width: '15px',
+                          height: `${height}px`,
+                          borderRadius: '8px 8px 3px 3px',
+                          background: 'linear-gradient(180deg, #38bdf8, #2563eb)',
+                          opacity: 0.9
+                        }} />
+                      </div>
+                      <small style={{ display: 'block', marginTop: '7px', fontSize: '10px', opacity: 0.7 }}>
+                        {formatHour(item.time)}
+                      </small>
+                    </div>
+                  )
+                })}
+              </div>
             </div>
-          ))}
-        </div>
+
+            {/* PELUANG HUJAN */}
+            <div style={{ marginBottom: '18px' }}>
+              <strong>🌧️ Peluang Hujan Per Jam</strong>
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(24, minmax(34px, 1fr))',
+                gap: '7px',
+                overflowX: 'auto',
+                paddingTop: '12px',
+                paddingBottom: '8px'
+              }}>
+                {hourlyForecast.map((item) => {
+                  const rain = Math.max(0, Math.min(100, Number(item.rain) || 0))
+                  return (
+                    <div key={item.time} style={{ minWidth: '34px', textAlign: 'center' }}>
+                      <div style={{ height: '7px', background: 'rgba(148,163,184,0.2)', borderRadius: '10px', overflow: 'hidden', marginBottom: '6px' }}>
+                        <div style={{ width: `${rain}%`, height: '100%', background: '#38bdf8', borderRadius: '10px' }} />
+                      </div>
+                      <small style={{ fontSize: '10px' }}>{rain}%</small>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* DETAIL PRAKIRAAN PER JAM */}
+            <div className="panel-title">
+              <h3>☁️ Detail Setiap Jam</h3>
+              <span>Geser untuk melihat</span>
+            </div>
+            <div className="hourly-list" style={{
+              overflowX: 'auto',
+              display: 'flex',
+              gap: '12px',
+              paddingBottom: '12px'
+            }}>
+              {hourlyForecast.map((item, index) => (
+                <div className="hour-item" key={item.time} style={{ minWidth: '85px', flexShrink: 0 }}>
+                  <small>{index === 0 ? 'Sekarang' : formatHour(item.time)}</small>
+                  <WeatherIcon code={item.code} size={38} />
+                  <strong>
+                    {Number.isFinite(Number(item.temperature)) ? `${Math.round(item.temperature)}°` : '--'}
+                  </strong>
+                  <em>💧 {item.rain ?? 0}%</em>
+                </div>
+              ))}
+            </div>
+
+            {/* REKOMENDASI AKTIVITAS */}
+            {(() => {
+              const rainyCodes = [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99]
+              const bestHour = hourlyForecast.find((item) =>
+                (Number(item.rain) || 0) <= 30 && !rainyCodes.includes(Number(item.code))
+              )
+
+              return (
+                <div style={{
+                  marginTop: '18px',
+                  padding: '16px',
+                  borderRadius: '15px',
+                  background: 'rgba(56, 189, 248, 0.10)',
+                  border: '1px solid rgba(56, 189, 248, 0.22)'
+                }}>
+                  <strong>✨ Rekomendasi Aktivitas</strong>
+                  {bestHour ? (
+                    <>
+                      <p style={{ margin: '9px 0 5px' }}>
+                        Waktu yang lebih mendukung aktivitas luar ruangan:
+                      </p>
+                      <strong style={{ fontSize: '20px' }}>{formatHour(bestHour.time)}</strong>
+                      <p style={{ marginTop: '7px' }}>
+                        Suhu sekitar {Math.round(bestHour.temperature)}{degree} dengan peluang hujan {bestHour.rain ?? 0}%.
+                      </p>
+                    </>
+                  ) : (
+                    <p style={{ marginTop: '9px' }}>
+                      Belum ditemukan waktu dengan peluang hujan rendah. Periksa prakiraan sebelum beraktivitas di luar.
+                    </p>
+                  )}
+                  <small style={{ opacity: 0.7 }}>
+                    Rekomendasi berdasarkan peluang hujan dan kode cuaca, bukan jaminan kondisi aktual.
+                  </small>
+                </div>
+              )
+            })()}
+          </>
+        ) : (
+          <p className="muted-copy">Data prakiraan 24 jam belum tersedia.</p>
+        )}
       </section>
 
       {/* PRAKIRAAN 7 HARI */}

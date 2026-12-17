@@ -8,9 +8,10 @@ export default function AlertsPage({
   degree = '°C',
   loading = false,
   location,
-  lastUpdated
+  lastUpdated,
+  daily
 }) {
-  const nextHours = hourlyForecast.slice(0, 8)
+  const nextHours = hourlyForecast.slice(0, 24)
 
   const rainValues = nextHours
     .map((item) => Number(item.rain))
@@ -28,6 +29,31 @@ export default function AlertsPage({
   const isThunderstorm = [95, 96, 99].includes(currentCode)
   const isHeavyRain = [65, 67, 82].includes(currentCode)
 
+  const temperatureC = hasTemperature
+    ? (degree === '°F' ? (currentTemperature - 32) * 5 / 9 : currentTemperature)
+    : null
+  const windSpeed = Number(current?.wind_speed_10m)
+  const uvIndex = Number(daily?.uv_index_max?.[0])
+  const smartAlerts = []
+
+  if (isThunderstorm) {
+    smartAlerts.push({ type: 'thunderstorm', icon: '⛈️', title: 'Badai Petir', level: 'Tinggi', message: 'Hindari area terbuka, pohon tinggi, dan segera cari tempat berlindung.' })
+  }
+  if (isHeavyRain || (highestRain !== null && highestRain >= 80)) {
+    smartAlerts.push({ type: 'heavy-rain', icon: '🌧️', title: 'Potensi Hujan Lebat', level: 'Tinggi', message: `Peluang hujan tertinggi ${highestRain ?? '--'}% dalam 24 jam ke depan. Berhati-hati saat bepergian.` })
+  } else if (highestRain !== null && highestRain >= 60) {
+    smartAlerts.push({ type: 'rain', icon: '🌦️', title: 'Potensi Hujan', level: 'Sedang', message: `Peluang hujan tertinggi ${highestRain}% dalam 24 jam ke depan. Siapkan perlengkapan hujan.` })
+  }
+  if (Number.isFinite(windSpeed) && windSpeed >= 50) {
+    smartAlerts.push({ type: 'strong-wind', icon: '💨', title: 'Angin Kencang', level: 'Tinggi', message: `Kecepatan angin sekitar ${Math.round(windSpeed)} km/jam. Amankan benda ringan di luar ruangan.` })
+  }
+  if (temperatureC !== null && temperatureC >= 35) {
+    smartAlerts.push({ type: 'extreme-heat', icon: '🌡️', title: 'Suhu Sangat Panas', level: 'Tinggi', message: `Suhu mencapai ${Math.round(currentTemperature)}${degree}. Minum air yang cukup dan batasi aktivitas berat di bawah matahari.` })
+  }
+  if (Number.isFinite(uvIndex) && uvIndex >= 8) {
+    smartAlerts.push({ type: 'high-uv', icon: '☀️', title: 'Indeks UV Sangat Tinggi', level: 'Tinggi', message: `Indeks UV maksimum hari ini ${uvIndex}. Gunakan pelindung matahari dan cari tempat teduh.` })
+  }
+
   let status = 'Cuaca relatif aman'
   let message = 'Belum terdeteksi indikasi risiko cuaca tinggi berdasarkan data prakiraan yang tersedia.'
   let statusColor = 'safe'
@@ -35,27 +61,14 @@ export default function AlertsPage({
   let riskLevel = 'Risiko rendah'
   let recommendation = 'Tetap pantau perubahan cuaca sebelum melakukan aktivitas di luar ruangan.'
 
-  if (isThunderstorm) {
-    status = 'Waspada badai petir'
-    message = 'Data cuaca menunjukkan kondisi badai petir. Hindari area terbuka dan segera cari tempat berlindung.'
+  if (smartAlerts.length > 0) {
+    const firstAlert = smartAlerts[0]
+    status = firstAlert.title
+    message = `${smartAlerts.length} kondisi cuaca perlu diperhatikan. Periksa rincian dan rekomendasi di bawah.`
     statusColor = 'danger'
-    statusIcon = '⛈️'
-    riskLevel = 'Risiko tinggi'
-    recommendation = 'Hindari lapangan terbuka, pohon tinggi, dan aktivitas luar ruangan selama badai petir.'
-  } else if (isHeavyRain || (highestRain !== null && highestRain >= 80)) {
-    status = 'Potensi hujan tinggi'
-    message = 'Data cuaca menunjukkan potensi hujan tinggi. Perhatikan kondisi lingkungan dan perubahan cuaca.'
-    statusColor = 'danger'
-    statusIcon = '🌧️'
-    riskLevel = 'Risiko tinggi'
-    recommendation = 'Siapkan perlindungan dari hujan. Berhati-hati saat bepergian dan hindari aliran air yang deras.'
-  } else if (highestRain !== null && highestRain >= 60) {
-    status = 'Perlu waspada hujan'
-    message = 'Terdapat peluang hujan yang cukup tinggi dalam beberapa jam ke depan.'
-    statusColor = 'warning'
-    statusIcon = '🌦️'
-    riskLevel = 'Risiko sedang'
-    recommendation = 'Bawa perlengkapan hujan dan periksa kembali prakiraan sebelum bepergian.'
+    statusIcon = firstAlert.icon
+    riskLevel = 'Perlu perhatian'
+    recommendation = smartAlerts.map((item) => item.message).join(' ')
   } else if (highestRain !== null && highestRain >= 30) {
     status = 'Potensi hujan ringan'
     message = 'Ada kemungkinan hujan dalam beberapa jam ke depan. Tetap perhatikan perubahan cuaca.'
@@ -136,7 +149,7 @@ export default function AlertsPage({
             </strong>
             <div>
               <span>Probabilitas hujan tertinggi</span>
-              <small>Dalam 8 jam ke depan</small>
+              <small>Dalam 24 jam ke depan</small>
             </div>
           </div>
 
@@ -197,6 +210,38 @@ export default function AlertsPage({
         </div>
       </section>
 
+      {/* SMART WEATHER ALERTS */}
+      <section className="rain-forecast-card">
+        <div className="rain-forecast-heading">
+          <div>
+            <h2>🧠 Smart Weather Alerts</h2>
+            <p>Analisis otomatis dari kondisi dan prakiraan cuaca</p>
+          </div>
+          <span className="rain-heading-badge">{smartAlerts.length ? `${smartAlerts.length} peringatan` : 'Aman'}</span>
+        </div>
+        {smartAlerts.length > 0 ? (
+          <div className="smart-alert-list" style={{ display: "grid", gap: 12 }}>
+            {smartAlerts.map((item) => (
+              <article className={`smart-alert-item ${item.level === 'Tinggi' ? 'danger' : 'warning'}`} style={{ display: 'flex', alignItems: 'flex-start', gap: 14, padding: 16, borderRadius: 14, background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.14)' }} key={item.type}>
+                <span className="smart-alert-icon" style={{ fontSize: 28 }}>{item.icon}</span>
+                <div className="smart-alert-content" style={{ flex: 1, minWidth: 0 }}>
+                  <div className="smart-alert-title-row" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                    <strong>{item.title}</strong>
+                    <span className="alert-risk-pill danger">Risiko {item.level}</span>
+                  </div>
+                  <p>{item.message}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="rain-empty">
+            <span>🌤️</span>
+            <p>Belum ada kondisi berisiko yang terdeteksi dari data cuaca saat ini.</p>
+          </div>
+        )}
+      </section>
+
       {/* REKOMENDASI */}
       <section className="rain-forecast-card">
         <div className="rain-forecast-heading">
@@ -214,7 +259,7 @@ export default function AlertsPage({
         <div className="rain-forecast-heading">
           <div>
             <h2>💧 Peluang Hujan Per Jam</h2>
-            <p>8 jam berikutnya</p>
+            <p>24 jam berikutnya</p>
           </div>
 
           <span className="rain-heading-badge">

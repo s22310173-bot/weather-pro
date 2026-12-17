@@ -1,9 +1,9 @@
+
 import * as webpushModule from 'web-push'
 
 const webpush = webpushModule.default || webpushModule
 
-// Peringatan yang sama dapat dikirim ulang setelah 1 jam.
-const ALERT_COOLDOWN_HOURS = 1
+const ALERT_COOLDOWN_HOURS = 2
 
 function getSupabaseUrl(baseUrl, table) {
   const cleanBaseUrl = baseUrl.replace(/\/+$/, '')
@@ -41,10 +41,8 @@ async function getSubscriptions(supabaseUrl, serviceRoleKey) {
   })
 
   if (!response.ok) {
-    const details = await response.text()
-    console.error('SUPABASE GET ERROR:', response.status, details)
     throw new Error(
-      `Supabase gagal mengambil subscription: HTTP ${response.status}. ${details}`
+      `Supabase gagal mengambil subscription: ${response.status} ${await response.text()}`
     )
   }
 
@@ -70,10 +68,8 @@ async function updateSubscription(
   })
 
   if (!response.ok) {
-    const details = await response.text()
-    console.error('SUPABASE UPDATE ERROR:', response.status, details)
     throw new Error(
-      `Supabase update gagal: HTTP ${response.status} - ${details}`
+      `Supabase update gagal: ${response.status} ${await response.text()}`
     )
   }
 }
@@ -92,10 +88,8 @@ async function deleteSubscription(
   })
 
   if (!response.ok) {
-    const details = await response.text()
-    console.error('SUPABASE DELETE ERROR:', response.status, details)
     throw new Error(
-      `Supabase delete gagal: HTTP ${response.status} - ${details}`
+      `Supabase delete gagal: ${response.status} ${await response.text()}`
     )
   }
 }
@@ -106,8 +100,9 @@ async function checkWeather(latitude, longitude) {
   url.search = new URLSearchParams({
     latitude: String(latitude),
     longitude: String(longitude),
-    current: 'weather_code',
+    current: 'weather_code,temperature_2m,wind_speed_10m,wind_gusts_10m',
     hourly: 'precipitation_probability',
+    daily: 'uv_index_max',
     forecast_days: '1',
     timezone: 'auto'
   }).toString()
@@ -122,13 +117,19 @@ async function checkWeather(latitude, longitude) {
 }
 
 function detectAlert(weather, locationName) {
-  const weatherCode = Number(weather?.current?.weather_code)
+  const current = weather?.current || {}
+  const code = Number(current.weather_code)
+  const temperature = Number(current.temperature_2m)
+  const windSpeed = Number(current.wind_speed_10m)
+  const windGusts = Number(current.wind_gusts_10m)
+  const uv = Number(weather?.daily?.uv_index_max?.[0])
+
   const times = weather?.hourly?.time || []
   const probabilities =
     weather?.hourly?.precipitation_probability || []
 
-  const currentHour = weather?.current?.time
-    ? new Date(weather.current.time).getTime()
+  const currentTime = current.time
+    ? new Date(current.time).getTime()
     : Date.now()
 
   const nextEightHours = probabilities.filter((value, index) => {
@@ -136,8 +137,8 @@ function detectAlert(weather, locationName) {
 
     return (
       Number.isFinite(forecastTime) &&
-      forecastTime >= currentHour &&
-      forecastTime <= currentHour + 8 * 60 * 60 * 1000
+      forecastTime >= currentTime &&
+      forecastTime <= currentTime + 8 * 60 * 60 * 1000
     )
   })
 
@@ -146,23 +147,54 @@ function detectAlert(weather, locationName) {
     ...nextEightHours.map(Number).filter(Number.isFinite)
   )
 
-  if ([95, 96, 99].includes(weatherCode)) {
+  if ([95, 96, 99].includes(code)) {
     return {
       key: 'thunderstorm',
       title: 'Peringatan Badai Petir',
-      body:
-        `Badai petir terdeteksi di ${locationName}. ` +
-        'Hindari area terbuka dan cari tempat berlindung.'
+      body: `Badai petir terdeteksi di ${locationName}. Hindari area terbuka dan cari tempat berlindung.`
     }
   }
 
-  if ([65, 67, 82].includes(weatherCode) || rainChance >= 80) {
+  if ([65, 67, 82].includes(code) || rainChance >= 80) {
     return {
       key: 'heavy-rain',
       title: 'Potensi Hujan Lebat',
-      body:
-        `Peluang hujan mencapai ${rainChance}% di ${locationName}. ` +
-        'Siapkan perlindungan dari hujan.'
+      body: `Peluang hujan mencapai ${rainChance}% di ${locationName}. Siapkan perlindungan dari hujan.`
+    }
+  }
+
+  if (rainChance >= 60) {
+    return {
+      key: 'rain',
+      title: 'Waspada Potensi Hujan',
+      body: `Peluang hujan mencapai ${rainChance}% di ${locationName}. Siapkan perlengkapan hujan.`
+    }
+  }
+
+  if (
+    (Number.isFinite(windSpeed) && windSpeed >= 50) ||
+    (Number.isFinite(windGusts) && windGusts >= 60)
+  ) {
+    return {
+      key: 'strong-wind',
+      title: 'Peringatan Angin Kencang',
+      body: `Angin kencang terdeteksi di ${locationName}. Amankan benda ringan dan hindari pohon atau bangunan rapuh.`
+    }
+  }
+
+  if (Number.isFinite(temperature) && temperature >= 35) {
+    return {
+      key: 'extreme-heat',
+      title: 'Peringatan Suhu Panas',
+      body: `Suhu mencapai ${Math.round(temperature)}°C di ${locationName}. Minum air yang cukup dan batasi aktivitas berat.`
+    }
+  }
+
+  if (Number.isFinite(uv) && uv >= 8) {
+    return {
+      key: 'high-uv',
+      title: 'Indeks UV Sangat Tinggi',
+      body: `Indeks UV maksimum hari ini ${uv} di ${locationName}. Gunakan pelindung matahari.`
     }
   }
 
@@ -201,11 +233,6 @@ export default async function handler(req, res) {
       .map(([name]) => name)
 
     if (missingVariables.length > 0) {
-      console.error(
-        'Environment variables belum lengkap:',
-        missingVariables.join(', ')
-      )
-
       return res.status(500).json({
         success: false,
         message: 'Konfigurasi server belum lengkap',
@@ -213,22 +240,20 @@ export default async function handler(req, res) {
       })
     }
 
-    let parsedSupabaseUrl
+    let parsedUrl
 
     try {
-      parsedSupabaseUrl = new URL(SUPABASE_URL)
+      parsedUrl = new URL(SUPABASE_URL)
     } catch {
-      throw new Error(
-        'SUPABASE_URL tidak valid. Gunakan URL dasar proyek Supabase.'
-      )
+      throw new Error('SUPABASE_URL tidak valid.')
     }
 
     if (
-      parsedSupabaseUrl.protocol !== 'https:' ||
-      parsedSupabaseUrl.pathname !== '/'
+      parsedUrl.protocol !== 'https:' ||
+      parsedUrl.pathname !== '/'
     ) {
       throw new Error(
-        'SUPABASE_URL harus berupa URL dasar HTTPS tanpa /rest/v1/'
+        'SUPABASE_URL harus berupa URL dasar HTTPS.'
       )
     }
 
@@ -243,9 +268,7 @@ export default async function handler(req, res) {
       !VAPID_SUBJECT.startsWith('mailto:') &&
       !VAPID_SUBJECT.startsWith('https://')
     ) {
-      throw new Error(
-        'VAPID_SUBJECT harus menggunakan mailto:email atau URL HTTPS'
-      )
+      throw new Error('VAPID_SUBJECT harus berupa mailto: atau HTTPS URL.')
     }
 
     webpush.setVapidDetails(
@@ -254,14 +277,10 @@ export default async function handler(req, res) {
       VAPID_PRIVATE_KEY
     )
 
-    console.log('Mengambil daftar perangkat dari Supabase...')
-
     const subscriptions = await getSubscriptions(
       SUPABASE_URL,
       SUPABASE_SERVICE_ROLE_KEY
     )
-
-    console.log(`Jumlah perangkat ditemukan: ${subscriptions.length}`)
 
     let checked = 0
     let sent = 0
@@ -288,13 +307,14 @@ export default async function handler(req, res) {
         checked++
 
         const weather = await checkWeather(latitude, longitude)
+
         const alert = detectAlert(
           weather,
           item.location_name || 'lokasi Anda'
         )
 
         if (!alert) {
-          if (item.last_alert_key) {
+          if (item.last_alert_key || item.last_alert_at) {
             await updateSubscription(
               SUPABASE_URL,
               SUPABASE_SERVICE_ROLE_KEY,
@@ -316,24 +336,22 @@ export default async function handler(req, res) {
         const cooldown =
           ALERT_COOLDOWN_HOURS * 60 * 60 * 1000
 
-        const isSameAlert = item.last_alert_key === alert.key
-        const isInCooldown = Date.now() - lastAlertTime < cooldown
+        const sameAlert = item.last_alert_key === alert.key
+        const inCooldown = Date.now() - lastAlertTime < cooldown
 
-        if (isSameAlert && isInCooldown) {
+        if (sameAlert && inCooldown) {
           skipped++
           continue
         }
 
-        const subscription = {
-          endpoint: item.endpoint,
-          keys: {
-            p256dh: item.p256dh,
-            auth: item.auth
-          }
-        }
-
         await webpush.sendNotification(
-          subscription,
+          {
+            endpoint: item.endpoint,
+            keys: {
+              p256dh: item.p256dh,
+              auth: item.auth
+            }
+          },
           JSON.stringify({
             title: alert.title,
             body: alert.body,
@@ -353,9 +371,6 @@ export default async function handler(req, res) {
 
         sent++
 
-        console.log(
-          `Notifikasi berhasil dikirim: ${item.location_name || 'lokasi Anda'}`
-        )
       } catch (error) {
         failed++
 
@@ -366,13 +381,8 @@ export default async function handler(req, res) {
               SUPABASE_SERVICE_ROLE_KEY,
               item.endpoint
             )
-
-            console.log('Subscription tidak valid berhasil dihapus.')
           } catch (deleteError) {
-            console.error(
-              'Subscription cleanup error:',
-              deleteError.message
-            )
+            console.error('Subscription cleanup:', deleteError.message)
           }
         }
 
@@ -384,8 +394,6 @@ export default async function handler(req, res) {
       }
     }
 
-    console.log('Pemeriksaan cuaca selesai.')
-
     return res.status(200).json({
       success: true,
       message: 'Pemeriksaan cuaca selesai',
@@ -395,6 +403,7 @@ export default async function handler(req, res) {
       skipped,
       failed
     })
+
   } catch (error) {
     console.error('Check weather error:', error.message)
 

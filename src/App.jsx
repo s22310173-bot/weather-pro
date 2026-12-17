@@ -12,10 +12,13 @@ import './App.css'
 import {
   DEFAULT_LOCATION,
   fetchWeather,
+  fetchAirQuality,
+  getAirQualityInfo,
   getLocationName,
   searchLocation,
   getTemperatureSymbol,
-  getTemperatureUnit
+  getTemperatureUnit,
+  getSunInfo
 } from './utils/weather'
 
 import HomePage from './pages/HomePage'
@@ -23,6 +26,11 @@ import MapPage from './pages/MapPage'
 import AlertsPage from './pages/AlertsPage'
 import HistoryPage from './pages/HistoryPage'
 import SettingsPage from './pages/SettingsPage'
+import AirQualityPage from './pages/AirQualityPage'
+import SunInfoPage from './pages/SunInfoPage'
+import WindPage from './pages/WindPage'
+import WeatherAssistantPage from './pages/WeatherAssistantPage'
+import MultiCityPage from './pages/MultiCityPage'
 
 function urlBase64ToUint8Array(base64String) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4)
@@ -43,6 +51,11 @@ function urlBase64ToUint8Array(base64String) {
 const NAV_ITEMS = [
   { id: 'home', label: 'Beranda', icon: '⌂' },
   { id: 'map', label: 'Peta Cuaca', icon: '◈' },
+  { id: 'air-quality', label: 'Kualitas Udara', icon: '◉' },
+  { id: 'sun', label: 'Informasi Matahari', icon: '☀' },
+  { id: 'wind', label: 'Analisis Angin', icon: '💨' },
+  { id: 'assistant', label: 'Asisten Cuaca AI', icon: '🤖' },
+  { id: 'multi-city', label: 'Multi-City Dashboard', icon: '🌍' },
   { id: 'alerts', label: 'Peringatan', icon: '⚠' },
   { id: 'history', label: 'Riwayat', icon: '▥' },
   { id: 'settings', label: 'Pengaturan', icon: '⚙' }
@@ -121,6 +134,9 @@ export default function App() {
     longitude: null
   })
   const [weather, setWeather] = useState(null)
+  const [airQuality, setAirQuality] = useState(null)
+  const [airQualityLoading, setAirQualityLoading] = useState(false)
+  const [airQualityError, setAirQualityError] = useState('')
 
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -132,9 +148,9 @@ export default function App() {
     return localStorage.getItem('weather-theme') !== 'light'
   })
 
-  const [autoRefresh, setAutoRefresh] = useState(() => {
-    return localStorage.getItem('weather-auto-refresh') !== 'false'
-  })
+  // Auto Refresh selalu aktif secara default agar pengamatan grafik
+  // terkumpul otomatis setiap 10 menit tanpa perlu diaktifkan manual.
+  const [autoRefresh, setAutoRefresh] = useState(true)
 
   const [notificationsEnabled, setNotificationsEnabled] = useState(() => {
     return localStorage.getItem('weather-notifications') === 'true'
@@ -201,6 +217,20 @@ export default function App() {
     }
   })
 
+  // Catatan pengamatan cuaca untuk grafik analisis riwayat.
+  // Data ini terpisah dari daftar riwayat pencarian agar setiap pembaruan
+  // cuaca (termasuk auto-refresh) dapat menjadi satu titik pengamatan.
+  const [weatherObservations, setWeatherObservations] = useState(() => {
+    try {
+      const saved = JSON.parse(
+        localStorage.getItem('weather-observations') || '[]'
+      )
+      return Array.isArray(saved) ? saved : []
+    } catch {
+      return []
+    }
+  })
+
   const loadWeather = useCallback(async (place) => {
     if (!place) return
 
@@ -213,6 +243,26 @@ export default function App() {
       setWeather(result)
       setLocation(place)
       setLastUpdated(new Date())
+
+      // Simpan pengamatan aktual untuk analisis suhu, hujan, dan kelembapan.
+      const observedAt = new Date().toISOString()
+      const observation = {
+        name: place.name || 'Lokasi tidak diketahui',
+        admin1: place.admin1 || '',
+        country: place.country || '',
+        latitude: Number(place.latitude),
+        longitude: Number(place.longitude),
+        time: observedAt,
+        temperature: result?.current?.temperature_2m ?? null,
+        precipitation: result?.current?.precipitation ?? null,
+        humidity: result?.current?.relative_humidity_2m ?? null
+      }
+
+      setWeatherObservations((previous) => {
+        const updated = [observation, ...previous].slice(0, 500)
+        localStorage.setItem('weather-observations', JSON.stringify(updated))
+        return updated
+      })
 
       const unit = getTemperatureUnit(place)
 
@@ -252,6 +302,43 @@ export default function App() {
       setLoading(false)
     }
   }, [])
+
+  // Mengambil data kualitas udara untuk lokasi aktif.
+  const loadAirQuality = useCallback(async (place) => {
+    if (
+      !place ||
+      place.latitude == null ||
+      place.longitude == null ||
+      !Number.isFinite(Number(place.latitude)) ||
+      !Number.isFinite(Number(place.longitude))
+    ) return
+
+    setAirQualityLoading(true)
+    setAirQualityError('')
+
+    try {
+      const result = await fetchAirQuality(place)
+      setAirQuality(result)
+    } catch (err) {
+      console.error('Air quality error:', err)
+      setAirQuality(null)
+      setAirQualityError('Gagal mengambil data kualitas udara.')
+    } finally {
+      setAirQualityLoading(false)
+    }
+  }, [])
+
+  // Perbarui kualitas udara setiap lokasi aktif berubah.
+  useEffect(() => {
+    if (
+      location?.latitude == null ||
+      location?.longitude == null ||
+      !Number.isFinite(Number(location.latitude)) ||
+      !Number.isFinite(Number(location.longitude))
+    ) return
+
+    loadAirQuality(location)
+  }, [location, loadAirQuality])
 
   // Mengambil nama lokasi berdasarkan koordinat GPS terbaru.
   const processGPS = useCallback(async (latitude, longitude) => {
@@ -352,7 +439,7 @@ export default function App() {
 
     const interval = setInterval(() => {
       loadWeather(location)
-    }, 10 * 60 * 1000)
+    }, 5 * 60 * 1000)
 
     return () => clearInterval(interval)
   }, [autoRefresh, location, loadWeather])
@@ -396,19 +483,20 @@ export default function App() {
   }, [])
 
   const hourlyForecast = useMemo(() => {
-    if (!weather?.hourly?.time) return []
+    if (!weather?.hourly?.time?.length) return []
 
     const hourly = weather.hourly
-    const now = new Date()
+    const currentTime = weather?.current?.time
 
-    let startIndex = hourly.time.findIndex(
-      (time) => new Date(time) >= now
-    )
+    // Gunakan waktu lokal dari API Open-Meteo sesuai zona waktu lokasi.
+    let startIndex = currentTime
+      ? hourly.time.findIndex((time) => time >= currentTime)
+      : 0
 
     if (startIndex < 0) startIndex = 0
 
     return hourly.time
-      .slice(startIndex, startIndex + 8)
+      .slice(startIndex, startIndex + 24)
       .map((time, index) => {
         const i = startIndex + index
 
@@ -416,7 +504,11 @@ export default function App() {
           time,
           temperature: hourly.temperature_2m?.[i],
           code: hourly.weather_code?.[i],
-          rain: hourly.precipitation_probability?.[i] ?? 0
+          rain: hourly.precipitation_probability?.[i] ?? 0,
+          uv: hourly.uv_index?.[i] ?? null,
+          windSpeed: hourly.wind_speed_10m?.[i] ?? null,
+          windDirection: hourly.wind_direction_10m?.[i] ?? null,
+          windGusts: hourly.wind_gusts_10m?.[i] ?? null
         }
       })
   }, [weather])
@@ -559,66 +651,138 @@ export default function App() {
   useEffect(() => {
     if (!weather?.current || !location) return
 
-    const weatherCode = Number(weather.current.weather_code)
-    const rainChance = hourlyForecast.length
-      ? Math.max(...hourlyForecast.map((item) => Number(item.rain) || 0))
+    const currentData = weather.current
+    const weatherCode = Number(currentData.weather_code)
+    const rawTemperature = Number(currentData.temperature_2m)
+    const temperature = weather?.current_units?.temperature_2m === '°F'
+      ? (rawTemperature - 32) * 5 / 9
+      : rawTemperature
+    const windSpeed = Number(currentData.wind_speed_10m)
+    const currentGust = Number(currentData.wind_gusts_10m)
+    const forecastHours = hourlyForecast.slice(0, 24)
+    const nextThreeHours = forecastHours.slice(0, 3)
+    const nextEightHours = forecastHours.slice(0, 8)
+    const uvIndex = Number(weather?.daily?.uv_index_max?.[0])
+    const rainChance = forecastHours.length
+      ? Math.max(...forecastHours.map((item) => Number(item.rain) || 0))
       : 0
+    const imminentRainChance = nextThreeHours.length
+      ? Math.max(...nextThreeHours.map((item) => Number(item.rain) || 0))
+      : 0
+    const forecastGust = nextEightHours.length
+      ? Math.max(...nextEightHours.map((item) => Number(item.windGusts) || 0))
+      : 0
+    const isCurrentlyRaining = [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82].includes(weatherCode)
 
-    let alertType = ''
-    let title = ''
-    let message = ''
+    const detectedAlerts = []
 
     if ([95, 96, 99].includes(weatherCode)) {
-      alertType = 'thunderstorm'
-      title = 'Peringatan Badai Petir'
-      message = `Data cuaca menunjukkan badai petir di ${location.name}. Hindari area terbuka dan cari tempat berlindung.`
-    } else if ([65, 67, 82].includes(weatherCode) || rainChance >= 80) {
-      alertType = 'heavy-rain'
-      title = 'Potensi Hujan Tinggi'
-      message = `Peluang hujan tertinggi mencapai ${rainChance}% di ${location.name} dalam 8 jam ke depan.`
+      detectedAlerts.push({
+        type: 'thunderstorm',
+        title: 'Peringatan Badai Petir',
+        message: `Data cuaca menunjukkan badai petir di ${location.name}. Hindari area terbuka dan cari tempat berlindung.`
+      })
     }
 
-    const storageKey = 'weather-last-notification-event'
-
-    if (!alertType) {
-      localStorage.removeItem(storageKey)
-      return
+    if ([65, 67, 82].includes(weatherCode) || rainChance >= 80) {
+      detectedAlerts.push({
+        type: 'heavy-rain',
+        title: 'Potensi Hujan Lebat',
+        message: `Peluang hujan tertinggi mencapai ${rainChance}% di ${location.name} dalam 24 jam ke depan. Siapkan perlindungan hujan dan berhati-hati saat bepergian.`
+      })
+    } else if (!isCurrentlyRaining && imminentRainChance >= 70) {
+      const firstLikelyHour = nextThreeHours.find((item) => Number(item.rain) >= 70)
+      const timeLabel = firstLikelyHour?.time
+        ? new Date(firstLikelyHour.time).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+        : 'beberapa jam lagi'
+      detectedAlerts.push({
+        type: 'rain-soon',
+        title: 'Hujan Diperkirakan Segera',
+        message: `Peluang hujan mencapai ${imminentRainChance}% dalam 3 jam ke depan di ${location.name}. Hujan berpotensi mulai sekitar ${timeLabel}. Siapkan payung atau jas hujan.`
+      })
+    } else if (rainChance >= 60) {
+      detectedAlerts.push({
+        type: 'rain',
+        title: 'Waspada Potensi Hujan',
+        message: `Peluang hujan mencapai ${rainChance}% di ${location.name} dalam 24 jam ke depan.`
+      })
     }
 
-    const eventKey = `${location.latitude}-${location.longitude}-${alertType}`
-    if (localStorage.getItem(storageKey) === eventKey) return
-
-    const entry = {
-      id: `${eventKey}-${Date.now()}`,
-      eventKey,
-      type: alertType,
-      title,
-      message,
-      location: location.name || 'Lokasi Anda',
-      time: new Date().toISOString(),
-      read: false
+    if ((Number.isFinite(windSpeed) && windSpeed >= 50) ||
+        (Number.isFinite(currentGust) && currentGust >= 60) || forecastGust >= 60) {
+      const gustValue = Math.max(Number.isFinite(currentGust) ? currentGust : 0, forecastGust)
+      detectedAlerts.push({
+        type: 'strong-wind',
+        title: 'Peringatan Angin Kencang',
+        message: `Angin saat ini ${Number.isFinite(windSpeed) ? Math.round(windSpeed) : '--'} km/jam${gustValue ? `, dengan hembusan yang dapat mencapai ${Math.round(gustValue)} km/jam` : ''} di ${location.name}. Amankan benda ringan dan hindari area dengan pohon atau bangunan rapuh.`
+      })
     }
 
-    setWeatherNotifications((previous) => {
-      const updated = [entry, ...previous.filter((item) => item.eventKey !== eventKey)].slice(0, 30)
-      localStorage.setItem('weather-notification-center', JSON.stringify(updated))
-      return updated
+    if (Number.isFinite(temperature) && temperature >= 35) {
+      detectedAlerts.push({
+        type: 'extreme-heat',
+        title: 'Peringatan Suhu Panas',
+        message: `Suhu saat ini mencapai ${Math.round(rawTemperature)}${weather?.current_units?.temperature_2m || '°C'} pada data lokasi. Minum air yang cukup dan batasi aktivitas berat di bawah matahari.`
+      })
+    }
+
+    if (Number.isFinite(uvIndex) && uvIndex >= 8) {
+      detectedAlerts.push({
+        type: 'high-uv',
+        title: 'Indeks UV Sangat Tinggi',
+        message: `Indeks UV maksimum hari ini diprakirakan ${uvIndex}. Gunakan pelindung matahari dan cari tempat teduh pada siang hari.`
+      })
+    }
+
+    const activeTypes = new Set(detectedAlerts.map((item) => item.type))
+
+    // Hapus penanda hanya untuk kondisi yang sudah tidak aktif, sehingga
+    // peringatan baru dapat muncul kembali jika kondisi tersebut terjadi lagi.
+    const markerPrefix = `weather-alert-sent:${location.latitude}-${location.longitude}-`
+    const knownTypes = ['thunderstorm', 'heavy-rain', 'rain-soon', 'rain', 'strong-wind', 'extreme-heat', 'high-uv']
+    knownTypes.forEach((type) => {
+      if (!activeTypes.has(type)) {
+        localStorage.removeItem(`${markerPrefix}${type}`)
+      }
     })
-    localStorage.setItem(storageKey, eventKey)
 
-    if (notificationsEnabled && notificationPermission === 'granted') {
-      navigator.serviceWorker.ready
-        .then((registration) => registration.showNotification(title, {
-          body: message,
-          tag: eventKey,
-          icon: '/weather-icon-192.png',
-          badge: '/weather-icon-192.png',
-          data: { url: '/?page=alerts' }
-        }))
-        .catch((err) => {
-          console.error('Failed to show system notification:', err)
-        })
-    }
+    detectedAlerts.forEach((alertItem) => {
+      const eventKey = `${location.latitude}-${location.longitude}-${alertItem.type}`
+      const storageKey = `weather-alert-sent:${eventKey}`
+      if (localStorage.getItem(storageKey) === 'true') return
+
+      const entry = {
+        id: `${eventKey}-${Date.now()}`,
+        eventKey,
+        type: alertItem.type,
+        title: alertItem.title,
+        message: alertItem.message,
+        location: location.name || 'Lokasi Anda',
+        time: new Date().toISOString(),
+        read: false
+      }
+
+      setWeatherNotifications((previous) => {
+        const updated = [entry, ...previous.filter((item) => item.eventKey !== eventKey)].slice(0, 30)
+        localStorage.setItem('weather-notification-center', JSON.stringify(updated))
+        return updated
+      })
+      localStorage.setItem(storageKey, 'true')
+
+      if (notificationsEnabled && notificationPermission === 'granted') {
+        navigator.serviceWorker.ready
+          .then((registration) => registration.showNotification(alertItem.title, {
+            body: alertItem.message,
+            tag: eventKey,
+            icon: '/weather-icon-192.png',
+            badge: '/weather-icon-192.png',
+            data: { url: '/?page=alerts' }
+          }))
+          .catch((err) => {
+            console.error('Failed to show system notification:', err)
+          })
+      }
+    })
   }, [weather, hourlyForecast, location, notificationsEnabled, notificationPermission])
 
   useEffect(() => {
@@ -648,11 +812,17 @@ export default function App() {
     hourlyForecast,
     daily,
     weather,
+    airQuality,
+    airQualityLoading,
+    airQualityError,
+    getAirQualityInfo,
+    getSunInfo,
     loading,
     error,
     lastUpdated,
     degree,
     history,
+    weatherObservations,
     darkMode,
     setDarkMode,
     temperatureUnit,
@@ -670,6 +840,11 @@ export default function App() {
   const pageTitles = {
     home: 'Ringkasan Cuaca',
     map: 'Peta Cuaca',
+    'air-quality': 'Kualitas Udara',
+    sun: 'Informasi Matahari',
+    wind: 'Analisis Angin',
+    assistant: 'Asisten Cuaca AI',
+    'multi-city': 'Multi-City Dashboard',
     alerts: 'Peringatan Cuaca',
     history: 'Riwayat Cuaca',
     settings: 'Pengaturan'
@@ -792,7 +967,7 @@ export default function App() {
                 <div className="notification-list">
                   {weatherNotifications.map((item) => (
                     <button type="button" key={item.id} className={`notification-item ${item.read ? 'is-read' : 'is-unread'}`} onClick={() => openWeatherNotification(item)}>
-                      <span className={`notification-item-icon ${item.type === 'thunderstorm' ? 'storm' : 'rain'}`}>{item.type === 'thunderstorm' ? '⚡' : '🌧️'}</span>
+                      <span className={`notification-item-icon ${item.type === 'thunderstorm' ? 'storm' : 'rain'}`}>{item.type === 'thunderstorm' ? '⚡' : item.type === 'strong-wind' ? '💨' : item.type === 'extreme-heat' ? '🌡️' : item.type === 'high-uv' ? '☀️' : '🌧️'}</span>
                       <span className="notification-item-content">
                         <strong>{item.title}</strong>
                         <span>{item.message}</span>
@@ -807,7 +982,7 @@ export default function App() {
               <div className="notification-empty">
                 <span aria-hidden="true">🔔</span>
                 <strong>Belum ada notifikasi</strong>
-                <p>WeatherPro akan menampilkan peringatan saat terdeteksi potensi hujan lebat atau badai petir.</p>
+                <p>WeatherPro akan memberi peringatan untuk hujan lebat, badai petir, angin kencang, suhu panas, dan indeks UV tinggi.</p>
               </div>
             )}
           </section>
@@ -842,6 +1017,11 @@ export default function App() {
 
         {activePage === 'home' && <HomePage {...pageProps} />}
         {activePage === 'map' && <MapPage {...pageProps} />}
+        {activePage === 'air-quality' && <AirQualityPage {...pageProps} />}
+        {activePage === 'sun' && <SunInfoPage {...pageProps} />}
+        {activePage === 'wind' && <WindPage {...pageProps} />}
+        {activePage === 'assistant' && <WeatherAssistantPage {...pageProps} />}
+        {activePage === 'multi-city' && <MultiCityPage {...pageProps} />}
         {activePage === 'alerts' && <AlertsPage {...pageProps} />}
         {activePage === 'history' && <HistoryPage {...pageProps} />}
         {activePage === 'settings' && <SettingsPage {...pageProps} />}
