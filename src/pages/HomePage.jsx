@@ -1,39 +1,33 @@
+
 import { formatHour, formatDay, getWeather } from '../utils/weather'
 import WeatherIcon from '../components/WeatherIcon'
 
-// Foto latar bernuansa alam yang tenang, disesuaikan dengan kondisi cuaca
+// Foto latar berdasarkan kondisi cuaca
 function getWeatherBackground(code, isDay) {
   code = Number(code)
 
-  // Pada malam hari gunakan foto malam untuk cerah, berawan, berkabut, dan hujan.
-  // Efek hujan/kabut tetap ditentukan terpisah oleh kode cuaca.
   if (!isDay && ![71, 73, 75, 77, 85, 86, 95, 96, 99].includes(code)) {
     return 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=2000&q=90'
   }
 
-  // Cerah dan sedikit berawan: danau pegunungan yang tenang
   if ([0, 1, 2].includes(code)) {
     return isDay
       ? 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2000&q=90'
       : 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=2000&q=90'
   }
 
-  // Berawan dan berkabut: suasana hutan yang sejuk
   if ([3, 45, 48].includes(code)) {
     return 'https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=2000&q=90'
   }
 
-  // Hujan: suasana alam yang teduh
   if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82].includes(code)) {
     return 'https://images.unsplash.com/photo-1519692933481-e162a57d6721?auto=format&fit=crop&w=2000&q=90'
   }
 
-  // Salju
   if ([71, 73, 75, 77, 85, 86].includes(code)) {
     return 'https://images.unsplash.com/photo-1418985991508-e47386d96a71?auto=format&fit=crop&w=2000&q=90'
   }
 
-  // Badai
   if ([95, 96, 99].includes(code)) {
     return 'https://images.unsplash.com/photo-1433863448220-78aaa064ff47?auto=format&fit=crop&w=2000&q=90'
   }
@@ -46,35 +40,72 @@ function getWeatherBackground(code, isDay) {
 function getWeatherEffect(code) {
   code = Number(code)
 
-  // Kode 51–57: gerimis / drizzle (efek hujan ringan)
-  if ([51, 53, 55, 56, 57].includes(code)) {
-    return 'drizzle'
-  }
+  if ([51, 53, 55, 56, 57].includes(code)) return 'drizzle'
 
-  // Kode 61–82: hujan dan shower
   if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) {
     return 'rain'
   }
 
-  if ([71, 73, 75, 77, 85, 86].includes(code)) {
-    return 'snow'
-  }
-
-  if ([95, 96, 99].includes(code)) {
-    return 'thunder'
-  }
-
-  if ([45, 48].includes(code)) {
-    return 'fog'
-  }
-
-  if ([1, 2, 3].includes(code)) {
-    return 'cloudy'
-  }
+  if ([71, 73, 75, 77, 85, 86].includes(code)) return 'snow'
+  if ([95, 96, 99].includes(code)) return 'thunder'
+  if ([45, 48].includes(code)) return 'fog'
+  if ([1, 2, 3].includes(code)) return 'cloudy'
 
   return 'clear'
 }
 
+// Informasi indeks UV
+function getUVInfo(value) {
+  const uv = Number(value)
+
+  if (!Number.isFinite(uv)) {
+    return {
+      level: 'Belum tersedia',
+      advice: 'Data indeks UV belum tersedia.',
+      color: '#94a3b8'
+    }
+  }
+
+  if (uv < 3) {
+    return {
+      level: 'Rendah',
+      advice: 'Risiko rendah. Perlindungan khusus umumnya tidak diperlukan.',
+      color: '#22c55e'
+    }
+  }
+
+  if (uv < 6) {
+    return {
+      level: 'Sedang',
+      advice: 'Gunakan kacamata hitam dan perlindungan kulit saat berada di luar.',
+      color: '#eab308'
+    }
+  }
+
+  if (uv < 8) {
+    return {
+      level: 'Tinggi',
+      advice: 'Gunakan tabir surya, topi, dan cari tempat teduh.',
+      color: '#f97316'
+    }
+  }
+
+  if (uv < 11) {
+    return {
+      level: 'Sangat Tinggi',
+      advice: 'Kurangi paparan matahari langsung dan gunakan perlindungan ekstra.',
+      color: '#ef4444'
+    }
+  }
+
+  return {
+    level: 'Ekstrem',
+    advice: 'Hindari paparan matahari langsung sebisa mungkin.',
+    color: '#a855f7'
+  }
+}
+
+// Komponen awan realistis
 function RealisticCloud() {
   return (
     <svg
@@ -89,24 +120,27 @@ function RealisticCloud() {
           <stop offset="42%" stopColor="#e8f0f8" stopOpacity="0.91" />
           <stop offset="100%" stopColor="#a9bacb" stopOpacity="0.82" />
         </linearGradient>
+
         <linearGradient id="cloudLower" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#dce7f1" stopOpacity="0.12" />
           <stop offset="100%" stopColor="#647b91" stopOpacity="0.48" />
         </linearGradient>
+
         <radialGradient id="cloudHighlight" cx="38%" cy="20%" r="72%">
           <stop offset="0%" stopColor="#ffffff" stopOpacity="0.82" />
           <stop offset="58%" stopColor="#f4f8fc" stopOpacity="0.22" />
           <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
         </radialGradient>
+
         <filter id="cloudSoftEdge" x="-20%" y="-25%" width="140%" height="160%">
           <feGaussianBlur stdDeviation="3.2" />
         </filter>
+
         <filter id="cloudDepth" x="-25%" y="-30%" width="150%" height="170%">
           <feGaussianBlur stdDeviation="7" />
         </filter>
       </defs>
 
-      {/* Bayangan awan yang menyatu dengan latar */}
       <ellipse
         cx="132"
         cy="132"
@@ -117,64 +151,30 @@ function RealisticCloud() {
         filter="url(#cloudDepth)"
       />
 
-      {/* Lapisan belakang untuk memberi volume */}
       <path
-        d="M35 112
-           C20 108 18 91 27 79
-           C34 69 47 65 61 69
-           C65 48 83 34 104 36
-           C124 37 138 49 143 66
-           C157 53 178 55 190 69
-           C208 69 222 83 222 99
-           C222 113 211 122 194 123
-           L54 123 C45 122 39 118 35 112Z"
+        d="M35 112 C20 108 18 91 27 79 C34 69 47 65 61 69 C65 48 83 34 104 36 C124 37 138 49 143 66 C157 53 178 55 190 69 C208 69 222 83 222 99 C222 113 211 122 194 123 L54 123 C45 122 39 118 35 112Z"
         fill="#b9c9d8"
         opacity="0.52"
         filter="url(#cloudSoftEdge)"
       />
 
-      {/* Bentuk utama dengan tepi lembut dan tidak simetris */}
       <path
-        d="M31 111
-           C19 106 18 91 25 80
-           C32 69 45 64 59 68
-           C62 48 80 32 102 33
-           C124 33 140 47 145 66
-           C154 57 166 54 178 59
-           C190 63 197 73 199 84
-           C214 84 226 95 225 108
-           C224 121 212 128 194 129
-           L54 129 C43 128 35 122 31 111Z"
+        d="M31 111 C19 106 18 91 25 80 C32 69 45 64 59 68 C62 48 80 32 102 33 C124 33 140 47 145 66 C154 57 166 54 178 59 C190 63 197 73 199 84 C214 84 226 95 225 108 C224 121 212 128 194 129 L54 129 C43 128 35 122 31 111Z"
         fill="url(#cloudMain)"
       />
 
-      {/* Cahaya lembut pada sisi atas awan */}
       <path
-        d="M38 101
-           C39 83 50 76 65 79
-           C70 55 87 43 105 44
-           C124 44 137 57 141 76
-           C153 64 170 64 181 75
-           C188 80 191 88 191 96
-           C170 88 151 91 137 99
-           C111 111 75 109 38 101Z"
+        d="M38 101 C39 83 50 76 65 79 C70 55 87 43 105 44 C124 44 137 57 141 76 C153 64 170 64 181 75 C188 80 191 88 191 96 C170 88 151 91 137 99 C111 111 75 109 38 101Z"
         fill="url(#cloudHighlight)"
         opacity="0.82"
       />
 
-      {/* Bayangan bawah yang halus */}
       <path
-        d="M29 105
-           C51 112 69 109 88 105
-           C111 100 130 105 148 111
-           C171 118 199 114 222 103
-           C222 119 210 128 192 129
-           L54 129 C41 128 32 120 29 105Z"
+        d="M29 105 C51 112 69 109 88 105 C111 100 130 105 148 111 C171 118 199 114 222 103 C222 119 210 128 192 129 L54 129 C41 128 32 120 29 105Z"
         fill="url(#cloudLower)"
         opacity="0.72"
       />
 
-      {/* Kabut tipis di tepian agar tidak tampak seperti ikon datar */}
       <path
         d="M44 83 C50 69 59 68 68 71 M83 48 C96 37 119 40 131 56 M151 75 C163 64 179 68 187 81"
         fill="none"
@@ -223,23 +223,19 @@ export default function HomePage({
 
   const weatherCode = Number(current.weather_code)
 
-  const backgroundImage = getWeatherBackground(
-    weatherCode,
-    isDay
-  )
-
+  const backgroundImage = getWeatherBackground(weatherCode, isDay)
   const weatherEffect = getWeatherEffect(weatherCode)
 
-  // Menyusun nama lokasi lengkap
+  const uvValue = current.uv_index
+  const uvInfo = getUVInfo(uvValue)
+
   const locationDetails = [
     location?.admin2,
     location?.admin1,
     location?.country
   ]
     .filter(Boolean)
-    .filter((value, index, array) =>
-      array.indexOf(value) === index
-    )
+    .filter((value, index, array) => array.indexOf(value) === index)
 
   return (
     <div
@@ -263,7 +259,7 @@ export default function HomePage({
         </div>
       </section>
 
-      {/* CUACA SEKARANG DENGAN ANIMASI */}
+      {/* CUACA SEKARANG */}
       <section
         className={`current-weather weather-photo-background weather-effect weather-effect-${weatherEffect} ${isDay ? 'is-day' : 'is-night'}`}
         style={{
@@ -278,7 +274,6 @@ export default function HomePage({
           `
         }}
       >
-        {/* LAPISAN LANGIT MALAM: BINTANG DAN BULAN */}
         {!isDay && ['clear', 'cloudy'].includes(weatherEffect) && (
           <div
             className={`night-sky-overlay ${
@@ -292,11 +287,7 @@ export default function HomePage({
           </div>
         )}
 
-        {/* LAPISAN ANIMASI CUACA */}
-        <div
-          className="weather-animation"
-          aria-hidden="true"
-        />
+        <div className="weather-animation" aria-hidden="true" />
 
         <div className="current-copy">
           <div className="eyebrow">
@@ -366,6 +357,54 @@ export default function HomePage({
         </article>
       </section>
 
+      {/* INDEKS UV */}
+      <section className="glass uv-panel">
+        <div className="uv-header">
+          <div>
+            <small>INDEKS ULTRAVIOLET</small>
+            <h3>☀️ Indeks UV Saat Ini</h3>
+          </div>
+
+          <span
+            className="uv-level"
+            style={{ color: uvInfo.color }}
+          >
+            {uvInfo.level}
+          </span>
+        </div>
+
+        <div className="uv-content">
+          <strong className="uv-number">
+            {uvValue != null && Number.isFinite(Number(uvValue))
+              ? Number(uvValue).toFixed(1)
+              : '--'}
+          </strong>
+
+          <div className="uv-description">
+            <strong>Tingkat paparan sinar matahari</strong>
+            <p>{uvInfo.advice}</p>
+          </div>
+        </div>
+
+        <div className="uv-scale">
+          <div
+            className="uv-scale-fill"
+            style={{
+              width: `${
+                uvValue != null && Number.isFinite(Number(uvValue))
+                  ? Math.min(100, Math.max(0, (Number(uvValue) / 11) * 100))
+                  : 0
+              }%`,
+              background: uvInfo.color
+            }}
+          />
+        </div>
+
+        <small className="uv-scale-label">
+          Skala UV: 0–2 Rendah · 3–5 Sedang · 6–7 Tinggi · 8–10 Sangat Tinggi · 11+ Ekstrem
+        </small>
+      </section>
+
       {/* PRAKIRAAN PER JAM */}
       <section className="glass forecast-panel">
         <div className="panel-title">
@@ -377,9 +416,7 @@ export default function HomePage({
           {hourlyForecast.map((item, index) => (
             <div className="hour-item" key={item.time}>
               <small>
-                {index === 0
-                  ? 'Sekarang'
-                  : formatHour(item.time)}
+                {index === 0 ? 'Sekarang' : formatHour(item.time)}
               </small>
 
               <WeatherIcon code={item.code} size={38} />
@@ -407,9 +444,7 @@ export default function HomePage({
               <div className="day-item" key={day}>
                 <div>
                   <strong>
-                    {index === 0
-                      ? 'Hari ini'
-                      : formatDay(day)}
+                    {index === 0 ? 'Hari ini' : formatDay(day)}
                   </strong>
 
                   <small>

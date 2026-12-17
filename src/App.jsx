@@ -111,7 +111,15 @@ function getTimeIcon(hour) {
 
 export default function App() {
   const [activePage, setActivePage] = useState('home')
-  const [location, setLocation] = useState(DEFAULT_LOCATION)
+  const [location, setLocation] = useState({
+    name: 'Mencari lokasi...',
+    admin2: '',
+    admin1: '',
+    country: 'Indonesia',
+    countryCode: 'ID',
+    latitude: null,
+    longitude: null
+  })
   const [weather, setWeather] = useState(null)
 
   const [loading, setLoading] = useState(true)
@@ -149,7 +157,8 @@ export default function App() {
   const [lastUpdated, setLastUpdated] = useState(null)
   const [currentTime, setCurrentTime] = useState(() => new Date())
 
-  const gpsStarted = useRef(false)
+  const lastGPSCoordsRef = useRef(null)
+  const gpsWatchIdRef = useRef(null)
 
   const temperatureUnit = getTemperatureUnit(location)
   const degree = getTemperatureSymbol(location)
@@ -244,60 +253,99 @@ export default function App() {
     }
   }, [])
 
+  // Mengambil nama lokasi berdasarkan koordinat GPS terbaru.
   const processGPS = useCallback(async (latitude, longitude) => {
     try {
       const result = await getLocationName(latitude, longitude)
 
       const place = {
-        ...DEFAULT_LOCATION,
-        ...result,
         name: result?.name || 'Lokasi Anda',
+        admin2: result?.admin2 || '',
         admin1: result?.admin1 || '',
+        country: result?.country || 'Indonesia',
+        countryCode: result?.countryCode || 'ID',
         latitude,
         longitude
       }
 
       await loadWeather(place)
     } catch (err) {
-      console.error('GPS error:', err)
+      console.error('GPS reverse geocoding error:', err)
 
       await loadWeather({
-        ...DEFAULT_LOCATION,
         name: 'Lokasi Anda',
+        admin2: '',
+        admin1: '',
+        country: 'Indonesia',
+        countryCode: 'ID',
         latitude,
         longitude
       })
     }
   }, [loadWeather])
 
+  // Memantau perpindahan lokasi secara otomatis selama aplikasi terbuka.
   useEffect(() => {
-    if (gpsStarted.current) return
-
-    gpsStarted.current = true
-
     if (!navigator.geolocation) {
-      loadWeather(DEFAULT_LOCATION)
+      setError('Browser tidak mendukung GPS. Silakan cari kota secara manual.')
+      setLoading(false)
       return
     }
 
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        processGPS(
-          position.coords.latitude,
-          position.coords.longitude
-        )
+    const watchId = navigator.geolocation.watchPosition(
+      async (position) => {
+        const latitude = position.coords.latitude
+        const longitude = position.coords.longitude
+        const previous = lastGPSCoordsRef.current
+
+        const toRadians = (degrees) => degrees * Math.PI / 180
+        let distance = Infinity
+
+        if (previous) {
+          const earthRadius = 6371000
+          const lat1 = toRadians(previous.latitude)
+          const lat2 = toRadians(latitude)
+          const deltaLat = toRadians(latitude - previous.latitude)
+          const deltaLon = toRadians(longitude - previous.longitude)
+
+          const a =
+            Math.sin(deltaLat / 2) ** 2 +
+            Math.cos(lat1) * Math.cos(lat2) *
+            Math.sin(deltaLon / 2) ** 2
+
+          distance = 2 * earthRadius *
+            Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
+        }
+
+        // Abaikan perubahan GPS kecil agar tidak terlalu sering meminta API.
+        if (previous && distance < 1000) return
+
+        lastGPSCoordsRef.current = { latitude, longitude }
+        console.log('Lokasi GPS diperbarui:', latitude, longitude)
+        await processGPS(latitude, longitude)
       },
       (err) => {
         console.warn('GPS tidak tersedia:', err.message)
-        loadWeather(DEFAULT_LOCATION)
+
+        if (!lastGPSCoordsRef.current) {
+          setError('Lokasi GPS belum tersedia. Izinkan akses lokasi pada browser atau cari kota secara manual.')
+          setLoading(false)
+        }
       },
       {
         enableHighAccuracy: true,
         timeout: 20000,
-        maximumAge: 60000
+        maximumAge: 10000
       }
     )
-  }, [processGPS, loadWeather])
+
+    gpsWatchIdRef.current = watchId
+
+    return () => {
+      navigator.geolocation.clearWatch(watchId)
+      gpsWatchIdRef.current = null
+    }
+  }, [processGPS])
 
   useEffect(() => {
     if (!autoRefresh || !location) return

@@ -47,13 +47,15 @@ export async function fetchWeather(place) {
       'precipitation',
       'weather_code',
       'wind_speed_10m',
-      'surface_pressure'
+      'surface_pressure',
+      'uv_index'
     ].join(','),
 
     hourly: [
       'temperature_2m',
       'precipitation_probability',
-      'weather_code'
+      'weather_code',
+      'uv_index'
     ].join(','),
 
     daily: [

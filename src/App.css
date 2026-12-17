@@ -7660,3 +7660,107 @@ input {
 .notification-empty strong { font-size: 14px; }
 .notification-empty p { max-width: 280px; margin: 0; font-size: 11px; line-height: 1.6; opacity: .65; }
 @media (max-width: 600px) { .notification-center { top: 68px; right: -4px; } .notification-bell { width: 38px; height: 38px; } }
+
+
+/* =====================================
+   WEATHERPRO - UV INDEX
+===================================== */
+
+.uv-panel {
+  padding: 25px;
+  margin-top: 22px;
+  border-radius: 22px;
+}
+
+.uv-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.uv-header small {
+  color: #8dbde8;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.uv-header h3 {
+  margin-top: 7px;
+  font-size: 20px;
+}
+
+.uv-level {
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.uv-content {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin: 22px 0;
+}
+
+.uv-number {
+  font-size: 64px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.uv-description {
+  flex: 1;
+}
+
+.uv-description strong {
+  display: block;
+  font-size: 15px;
+}
+
+.uv-description p {
+  color: #b9c8d8;
+  margin-top: 7px;
+  line-height: 1.6;
+  font-size: 13px;
+}
+
+.uv-scale {
+  height: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.uv-scale-fill {
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.4s ease;
+}
+
+.uv-scale-label {
+  display: block;
+  color: #a9b8c9;
+  margin-top: 12px;
+  line-height: 1.6;
+  font-size: 11px;
+}
+
+@media (max-width: 600px) {
+  .uv-panel {
+    padding: 18px;
+  }
+
+  .uv-content {
+    align-items: flex-start;
+    gap: 15px;
+  }
+
+  .uv-number {
+    font-size: 48px;
+  }
+
+  .uv-description strong {
+    font-size: 13px;
+  }
+}
