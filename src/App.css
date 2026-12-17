@@ -8092,3 +8092,108 @@ input {
     width: min(100%, 19px);
   }
 }
+
+
+/* =========================================
+   WEATHERPRO - FIX NAVIGASI BAWAH MOBILE
+   ========================================= */
+
+@media (max-width: 760px) {
+  .weather-app .sidebar {
+    position: fixed !important;
+    inset: auto 0 0 0 !important;
+    z-index: 99999 !important;
+
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 70px !important;
+
+    padding: 7px 0 calc(7px + env(safe-area-inset-bottom)) !important;
+
+    overflow: hidden !important;
+
+    background: rgba(4, 17, 33, 0.96) !important;
+    border-top: 1px solid rgba(130, 180, 230, 0.28) !important;
+
+    backdrop-filter: blur(20px) saturate(150%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
+  }
+
+  .weather-app .brand,
+  .weather-app .sidebar-label,
+  .weather-app .sidebar-bottom {
+    display: none !important;
+  }
+
+  /* Navigasi bisa digeser horizontal */
+  .weather-app .nav-list {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+
+    width: 100% !important;
+    gap: 5px !important;
+
+    margin: 0 !important;
+    padding: 0 8px !important;
+
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  .weather-app .nav-list::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  /* Setiap menu memiliki lebar tetap */
+  .weather-app .nav-item {
+    display: flex !important;
+
+    flex: 0 0 72px !important;
+    width: 72px !important;
+    min-width: 72px !important;
+    max-width: 72px !important;
+
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    gap: 5px !important;
+
+    min-height: 54px !important;
+    margin: 0 !important;
+    padding: 6px 3px !important;
+
+    font-size: 9px !important;
+    line-height: 1.2 !important;
+    font-weight: 600 !important;
+
+    text-align: center !important;
+    white-space: normal !important;
+
+    border-radius: 11px !important;
+    overflow: hidden !important;
+  }
+
+  .weather-app .nav-icon {
+    display: block !important;
+    flex: 0 0 auto !important;
+
+    width: auto !important;
+    height: auto !important;
+
+    font-size: 19px !important;
+    line-height: 1 !important;
+  }
+
+  /* Ruang untuk navigasi agar tidak menutupi halaman */
+  .weather-app .main-content {
+    padding-bottom: calc(100px + env(safe-area-inset-bottom)) !important;
+  }
+}

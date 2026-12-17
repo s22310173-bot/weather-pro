@@ -166,7 +166,6 @@ export function getSunInfo(daily, index = 0) {
 // ANALISIS ANGIN
 // ========================================
 
-// Mengubah derajat menjadi arah kompas
 export function getWindDirection(degrees) {
   const value = Number(degrees)
 
@@ -179,14 +178,8 @@ export function getWindDirection(degrees) {
   }
 
   const directions = [
-    'U',
-    'TL',
-    'T',
-    'TG',
-    'S',
-    'BD',
-    'B',
-    'BL'
+    'U', 'TL', 'T', 'TG',
+    'S', 'BD', 'B', 'BL'
   ]
 
   const index = Math.round(
@@ -211,7 +204,6 @@ export function getWindDirection(degrees) {
   }
 }
 
-// Kategori kecepatan angin
 export function getWindInfo(speed) {
   const value = Number(speed)
 
@@ -268,7 +260,6 @@ export function getWindInfo(speed) {
   }
 }
 
-// Menggabungkan data angin saat ini
 export function getCurrentWindInfo(current) {
   if (!current) return null
 
@@ -328,7 +319,6 @@ export async function fetchAirQuality(place) {
   return response.json()
 }
 
-// Kategori kualitas udara berdasarkan US AQI
 export function getAirQualityInfo(aqi) {
   const value = Number(aqi)
 
